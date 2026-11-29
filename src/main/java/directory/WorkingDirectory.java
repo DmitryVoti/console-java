@@ -61,10 +61,10 @@ public class WorkingDirectory {
         }
         if (instance == null) {
             instance = new WorkingDirectory(directoryName);
-        } else {
-            instance.directoryName = dir.getCanonicalPath();
-            log.info("Экземпляр Singleton обновлен на каталог: {}", instance.directoryName);
+            return instance;
         }
+        instance.directoryName = dir.getCanonicalPath();
+        log.info("Экземпляр Singleton обновлен на каталог: {}", instance.directoryName);
         return instance;
     }
 
