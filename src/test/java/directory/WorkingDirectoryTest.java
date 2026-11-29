@@ -46,8 +46,8 @@ class WorkingDirectoryTest {
             "downloads/archive.zip", "downloads/photo.png", "downloads/music.mp3",
             "empty_subfolder/"
         };
+        val rootFile = Paths.get("my_folder").toFile();
         for (val subPath : structure) {
-            val rootFile = Paths.get("my_folder").toFile();
             if (subPath.endsWith("/")) {
                 new File(rootFile, subPath).mkdirs();
             } else {
@@ -566,7 +566,6 @@ class WorkingDirectoryTest {
     @Test
     @DisplayName("printParentPath и toParentDirectory: поведение на уровне корня диска ( ERROR )")
     void parentOperations_AtRoot_ReturnsError() throws IOException {
-        // Получаем корневой каталог текущей системы (например, "C:\" или "/")
         val rootWd = WorkingDirectory.getInstance(File.listRoots()[0].getAbsolutePath());
 
         val printStatus = rootWd.printParentPath();
