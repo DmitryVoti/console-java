@@ -476,10 +476,11 @@ public class WorkingDirectory {
             if (!file.isDirectory()) {
                 val deletedFile = file.delete();
                 result = deletedFile && result;
+            } else {
+                val deletedSubtree = deleteSb(file);
+                val deletedSubdirectory = file.delete();
+                result = deletedSubtree && deletedSubdirectory && result;
             }
-            val deletedSubtree = deleteSb(file);
-            val deletedSubdirectory = file.delete();
-            result = deletedSubtree && deletedSubdirectory && result;
         }
         return result;
     }
