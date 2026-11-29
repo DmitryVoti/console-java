@@ -1,5 +1,6 @@
 package directory;
 
+import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,23 +19,25 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@FieldDefaults(makeFinal = true)
 @DisplayName("WorkingDirectory: расширенное тестирование (исключения, ветки, дефекты)")
 class WorkingDirectoryTest {
 
-    private final PrintStream standardOut = System.out;
-    private final ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
+    PrintStream standardOut = System.out;
+    ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
 
     @BeforeEach
     void setUp() throws IOException {
         System.setOut(new PrintStream(outputStreamCaptor));
 
-        val rootPath = Paths.get("my_folder");
-        if (Files.exists(rootPath)) {
-            try (Stream<Path> walk = Files.walk(rootPath)) {
-                walk.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+        if (Files.exists(Paths.get("my_folder"))) {
+            try (Stream<Path> pathStream = Files.walk(Paths.get("my_folder"))) {
+                pathStream.sorted(Comparator.reverseOrder())
+                    .map(Path::toFile)
+                    .forEach(File::delete);
             }
         }
-        Files.createDirectories(rootPath);
+        Files.createDirectories(Paths.get("my_folder"));
 
         String[] structure = {
             "documents/readme.txt", "documents/report.pdf", "documents/notes.docx",
@@ -44,11 +47,13 @@ class WorkingDirectoryTest {
             "empty_subfolder/"
         };
         for (val subPath : structure) {
-            val element = new File(rootPath.toFile(), subPath);
-            if (subPath.endsWith("/")) element.mkdirs();
-            else {
-                element.getParentFile().mkdirs();
-                element.createNewFile();
+            val rootFile = Paths.get("my_folder").toFile();
+            if (subPath.endsWith("/")) {
+                new File(rootFile, subPath).mkdirs();
+            } else {
+                val file = new File(rootFile, subPath);
+                file.getParentFile().mkdirs();
+                file.createNewFile();
             }
         }
     }
@@ -65,7 +70,7 @@ class WorkingDirectoryTest {
             .trim();
     }
 
-    private String canonical(String path) throws IOException {
+    private String canonical(final String path) throws IOException {
         return Paths
             .get(path)
             .toRealPath()
@@ -73,10 +78,12 @@ class WorkingDirectoryTest {
     }
 
     private void deleteRecursively(final String path) throws IOException {
-        Path currentPath = Paths.get(path);
-        if (!Files.exists(currentPath)) return;
-        try (val walk = Files.walk(currentPath)) {
-            walk.sorted(Comparator.reverseOrder())
+        val currentPath = Paths.get(path);
+        if (!Files.exists(currentPath)) {
+            return;
+        }
+        try (Stream<Path> pathStream = Files.walk(currentPath)) {
+            pathStream.sorted(Comparator.reverseOrder())
                 .map(Path::toFile)
                 .forEach(File::delete);
         }
@@ -236,7 +243,7 @@ class WorkingDirectoryTest {
     }
 
     @Test
-    @DisplayName("findFile: регистронезависимый  поиск")
+    @DisplayName("findFile: регистронезависимый поиск")
     void findFile_CaseInsensitive() throws IOException {
         val workingDirectory = fresh();
         workingDirectory.findFile("README", false);
@@ -415,7 +422,12 @@ class WorkingDirectoryTest {
         val currentResult = workingDirectory.printParentPath();
 
         assertEquals(OperationResult.Status.OK, currentResult.status());
-        assertEquals(Paths.get("my_folder").toRealPath().getParent().toString(), getOutput());
+        assertEquals(
+            Paths.get("my_folder")
+                .toRealPath()
+                .getParent()
+                .toString(),
+            getOutput());
     }
 
     @Test
@@ -522,7 +534,6 @@ class WorkingDirectoryTest {
         assertEquals(expected, getOutput());
     }
 
-
     @Test
     @DisplayName("drawFileTree(path): успешное сохранение структуры в текстовый файл")
     void drawFileTree_WithValidPath_SavesToFile() throws IOException {
@@ -547,8 +558,8 @@ class WorkingDirectoryTest {
         assertEquals(OperationResult.Status.OK, currentResult.status());
         assertTrue(workingDirectory.getDirectoryName().endsWith("documents"));
 
-        val sBack = workingDirectory.toSubdirectory("..");
-        assertEquals(OperationResult.Status.OK, sBack.status());
+        val parentResult = workingDirectory.toSubdirectory("..");
+        assertEquals(OperationResult.Status.OK, parentResult.status());
         assertEquals(initial, workingDirectory.getDirectoryName());
     }
 
@@ -556,8 +567,7 @@ class WorkingDirectoryTest {
     @DisplayName("printParentPath и toParentDirectory: поведение на уровне корня диска ( ERROR )")
     void parentOperations_AtRoot_ReturnsError() throws IOException {
         // Получаем корневой каталог текущей системы (например, "C:\" или "/")
-        val rootFile = File.listRoots()[0];
-        val rootWd = WorkingDirectory.getInstance(rootFile.getAbsolutePath());
+        val rootWd = WorkingDirectory.getInstance(File.listRoots()[0].getAbsolutePath());
 
         val printStatus = rootWd.printParentPath();
         assertEquals(OperationResult.Status.ERROR, printStatus.status());
