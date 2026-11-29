@@ -230,7 +230,11 @@ public class WorkingDirectory {
      * @param prefix текущий отступ для ветвления
      * @param ps     поток вывода (в файл или консоль)
      */
-    private void drawFileTreeRecursive(final File dir, final String prefix, final PrintStream ps) {
+    private void drawFileTreeRecursive(
+        final File dir,
+        final String prefix,
+        final PrintStream ps) {
+
         if (!dir.isDirectory() || Files.isSymbolicLink(dir.toPath())) {
             return;
         }
@@ -241,16 +245,14 @@ public class WorkingDirectory {
         val sortedFiles = Arrays.stream(listFiles)
             .sorted(Comparator.comparing(File::getName))
             .toList();
-
-        val length = sortedFiles.size();
-        for (int index = 0; index < length - 1; index++) {
+        for (int index = 0; index < sortedFiles.size() - 1; index++) {
             val currentFile = sortedFiles.get(index);
             ps.println(prefix + "├── " + currentFile.getName());
             if (currentFile.isDirectory() && !Files.isSymbolicLink(currentFile.toPath())) {
                 drawFileTreeRecursive(currentFile, prefix + "│   ", ps);
             }
         }
-        val lastFile = sortedFiles.get(length - 1);
+        val lastFile = sortedFiles.get(sortedFiles.size() - 1);
         ps.println(prefix + "└── " + lastFile.getName());
         if (lastFile.isDirectory() && !Files.isSymbolicLink(lastFile.toPath())) {
             drawFileTreeRecursive(lastFile, prefix + "    ", ps);
