@@ -13,6 +13,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Comparator;
 
 /**
  * Класс, реализующий управление рабочим каталогом в соответствии с паттерном проектирования «Одиночка» (Singleton).
@@ -108,7 +110,7 @@ public class WorkingDirectory {
      * @param prefix          текстовый префикс для визуального оформления дерева
      * @param directoriesOnly флаг вывода только директорий
      * @param firstLevelOnly  флаг ограничения глубины первым уровнем
-     * @throws IOException если путь не существует
+     * @throws IOException если путь не существует или не удалось прочитать каталог
      */
     private void printRecursive(
         final File dir,
@@ -119,23 +121,31 @@ public class WorkingDirectory {
         if (!dir.exists()) {
             throw new IOException("Путь не существует: " + dir.getAbsolutePath());
         }
-        val filesInDir = dir.listFiles();
         if (!(directoriesOnly && dir.isFile())) {
             System.out.println(prefix + dir.getName());
         }
-        if (filesInDir != null) {
-            for (val currentFile : filesInDir) {
-                if (firstLevelOnly) {
-                    if (directoriesOnly) {
-                        if (currentFile.isDirectory()) {
-                            System.out.println(prefix + "│  " + currentFile.getName());
-                        }
-                    } else {
-                        System.out.println(prefix + "│  " + currentFile.getName());
-                    }
-                } else {
-                    printRecursive(currentFile, prefix + "│  ", directoriesOnly, false);
+        if (!dir.isDirectory()) {
+            return;
+        }
+        val filesInDir = dir.listFiles();
+        if (filesInDir == null) {
+            throw new IOException("Не удалось прочитать содержимое каталога: " + dir.getAbsolutePath());
+        }
+        val sortedFiles = Arrays.stream(filesInDir)
+            .sorted(Comparator.comparing(File::getName))
+            .toList();
+
+        for (val currentFile : sortedFiles) {
+            if (firstLevelOnly) {
+                if (!directoriesOnly || currentFile.isDirectory()) {
+                    System.out.println(prefix + "│  " + currentFile.getName());
                 }
+            } else if (Files.isSymbolicLink(currentFile.toPath())) {
+                if (!directoriesOnly || currentFile.isDirectory()) {
+                    System.out.println(prefix + "│  " + currentFile.getName() + " [symlink]");
+                }
+            } else {
+                printRecursive(currentFile, prefix + "│  ", directoriesOnly, false);
             }
         }
     }
