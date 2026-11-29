@@ -138,10 +138,10 @@ public class WorkingDirectory {
         if (filesInDir == null) {
             throw new IOException("Не удалось прочитать содержимое каталога: " + dir.getAbsolutePath());
         }
-        val sortedFiles = Arrays.stream(filesInDir)
+        Arrays.stream(filesInDir)
             .sorted(Comparator.comparing(File::getName))
-            .toList();
-        sortedFiles.forEach(currentFile -> printEntry(currentFile, prefix, directoriesOnly, firstLevelOnly));
+            .toList()
+            .forEach(currentFile -> printEntry(currentFile, prefix, directoriesOnly, firstLevelOnly));
     }
 
     private void printEntry(
