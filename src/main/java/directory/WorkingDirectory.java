@@ -282,8 +282,8 @@ public class WorkingDirectory {
      */
     public OperationResult toSubdirectory(final String name) {
         val dir = new File(directoryName);
-        if (!dir.exists()) {
-            val errorMsg = "Родительский каталог не существует: " + directoryName;
+        if (!dir.exists() || !dir.isDirectory()) {
+            val errorMsg = "Родительский каталог не существует или не является каталогом: " + directoryName;
             log.error("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
