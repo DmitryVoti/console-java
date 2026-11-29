@@ -466,12 +466,8 @@ public class WorkingDirectory {
                 log.warn("Внештатная ситуация: {}", errorMsg);
                 return new OperationResult(OperationResult.Status.ERROR, errorMsg);
             }
-            val deletedContents = includeSubdirectories
-                ? deleteSb(file)
-                : true;
-            val deletedTarget = file.delete();
-            val success = deletedContents && deletedTarget;
-            if (!success) {
+            val deletedContents = !includeSubdirectories || deleteSubtree(file);
+            if (!(deletedContents && file.delete())) {
                 val errorMsg = "Не удалось полностью удалить: " + filename;
                 log.warn("Внештатная ситуация: {}", errorMsg);
                 return new OperationResult(OperationResult.Status.ERROR, errorMsg);
