@@ -213,16 +213,15 @@ public class WorkingDirectory {
     public OperationResult printParentPath() {
         val dir = new File(directoryName);
         val parent = dir.getParentFile();
-        if (parent != null) {
-            System.out.println(parent.getAbsolutePath());
-            val msg = "Родительский каталог: " + parent.getAbsolutePath();
-            log.info("Штатная ситуация: {}", msg);
-            return new OperationResult(OperationResult.Status.OK, msg);
-        } else {
+        if (parent == null) {
             val errorMsg = "Родительский каталог отсутствует (текущий каталог — корень)";
             log.warn("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
+        System.out.println(parent.getAbsolutePath());
+        val msg = "Родительский каталог: " + parent.getAbsolutePath();
+        log.info("Штатная ситуация: {}", msg);
+        return new OperationResult(OperationResult.Status.OK, msg);
     }
 
     /**
