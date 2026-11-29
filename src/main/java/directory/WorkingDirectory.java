@@ -322,7 +322,8 @@ public class WorkingDirectory {
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
         val files = dir.listFiles();
-        if (files != null && Arrays.stream(files).anyMatch(file -> file.getName().equals(targetName) && file.isDirectory())) {
+        if (files != null && Arrays.stream(files)
+            .anyMatch(file -> file.getName().equals(targetName) && file.isDirectory())) {
             System.out.println("true");
             val msg = "Подкаталог '" + targetName + "' существует в текущем каталоге";
             log.info("Штатная ситуация: {}", msg);
