@@ -2,17 +2,19 @@ package cli;
 
 import directory.OperationResult;
 import directory.WorkingDirectory;
-import lombok.extern.slf4j.Slf4j;
-import lombok.val;
-
 import java.io.File;
 import java.util.Arrays;
 import java.util.Scanner;
+import lombok.extern.slf4j.Slf4j;
+import lombok.val;
+import org.apache.commons.lang3.StringUtils;
 
 @Slf4j
 public class ConsoleApplication {
+    private static final String DEFAULT_DIRECTORY_NAME = "my_folder";
+
     public static void initiateStartDirectory() {
-        val initialDir = new File("my_folder");
+        val initialDir = new File(DEFAULT_DIRECTORY_NAME);
         if (!initialDir.exists()) {
             val created = initialDir.mkdir();
             if (created) {
@@ -25,131 +27,12 @@ public class ConsoleApplication {
 
     public static void run() {
         log.info("Запуск консольного приложения 'WorkingDirectory'");
+        initiateStartDirectory();
 
         val scan = new Scanner(System.in);
-        initiateStartDirectory();
-        WorkingDirectory wd;
         try {
-            // Инициализация рабочего каталога
-            wd = WorkingDirectory.getInstance("my_folder");
-
-            boolean isRunning = true;
-            while (isRunning) {
-                try {
-                    wd.printCurrentDirectory();
-                    if (!scan.hasNextLine()) {
-                        break;
-                    }
-                    val input = scan.nextLine().strip();
-                    if (input.isEmpty()) {
-                        continue;
-                    }
-
-                    val words = input.split("\\s+");
-                    if (words.length > 0) {
-                        val command = words[0];
-
-                        switch (command) {
-                            case "cd":
-                                if (words.length < 2) {
-                                    System.out.println("Недостаточно аргументов");
-                                    log.warn("Внештатная ситуация: команда 'cd' вызвана без аргументов");
-                                } else {
-                                    val status = wd.toSubdirectory(words[words.length - 1]);
-                                    handleStatus(status);
-                                }
-                                break;
-
-                            case "istChildSbd":
-                                if (words.length < 2) {
-                                    System.out.println("Недостаточно аргументов");
-                                    log.warn("Внештатная ситуация: команда 'istChildSbd' вызвана без аргументов");
-                                } else {
-                                    val status = wd.isItChildDirectory(words[words.length - 1]);
-                                    handleStatus(status);
-                                }
-                                break;
-
-                            case "parPath":
-                                val parStatus = wd.printParentPath();
-                                handleStatus(parStatus);
-                                break;
-
-                            case "dir":
-                                val onlyDirectoryFlag = Arrays.asList(words).contains("-d");
-                                val onlyFirstLevelSearchFlag = !Arrays.asList(words).contains("-all");
-                                val dirStatus = wd.print(onlyDirectoryFlag, onlyFirstLevelSearchFlag);
-                                handleStatus(dirStatus);
-                                break;
-
-                            case "tree":
-                                String targetPath = null;
-                                for (int i = 1; i < words.length; i++) {
-                                    if ("-o".equals(words[i]) && i + 1 < words.length) {
-                                        targetPath = words[i + 1];
-                                        break;
-                                    }
-                                }
-                                val treeStatus = wd.drawFileTree(targetPath);
-                                handleStatus(treeStatus);
-                                break;
-
-                            case "mkdir":
-                                if (words.length < 2) {
-                                    System.out.println("Недостаточно аргументов");
-                                    log.warn("Внештатная ситуация: команда 'mkdir' вызвана без аргументов");
-                                } else {
-                                    val status = wd.createNewDirectory(words[words.length - 1]);
-                                    handleStatus(status);
-                                }
-                                break;
-
-                            case "find":
-                                if (words.length < 2) {
-                                    System.out.println("Недостаточно аргументов");
-                                    log.warn("Внештатная ситуация: команда 'find' вызвана без аргументов");
-                                } else {
-                                    val status = wd.findFile(
-                                        words[words.length - 1],
-                                        Arrays.asList(words).contains("-d"));
-                                    handleStatus(status);
-                                }
-                                break;
-
-                            case "truncate":
-                                if (words.length < 2) {
-                                    System.out.println("Недостаточно аргументов");
-                                    log.warn("Внештатная ситуация: команда 'truncate' вызвана без аргументов");
-                                } else if (Arrays.asList(words).contains("-d") && words.length >= 3) {
-                                    val truncStatus = wd.truncate(words[words.length - 1], true);
-                                    handleStatus(truncStatus);
-                                } else {
-                                    val truncStatus = wd.truncate(words[words.length - 1], false);
-                                    handleStatus(truncStatus);
-                                }
-                                break;
-
-                            case "help":
-                                printHelp();
-                                log.info("Штатная ситуация: выведена справка по командам");
-                                break;
-
-                            case "exit":
-                                isRunning = false;
-                                log.info("Штатная ситуация: завершение работы программы пользователем");
-                                break;
-
-                            default:
-                                System.out.println("Неизвестная команда. Введите 'help' для справки.");
-                                log.warn("Внештатная ситуация: введена неизвестная команда -> '{}'", command);
-                                break;
-                        }
-                    }
-                } catch (Exception e) {
-                    System.out.println("Ошибка: " + e.getMessage());
-                    log.error("Внештатная ситуация: необработанное исключение во время выполнения команды", e);
-                }
-            }
+            val workingDirectory = WorkingDirectory.getInstance(DEFAULT_DIRECTORY_NAME);
+            runCommandLoop(scan, workingDirectory);
         } catch (Exception thrown) {
             System.out.println("Ошибка инициализации: " + thrown.getMessage());
             log.error("Критическая ошибка при инициализации WorkingDirectory", thrown);
@@ -159,13 +42,153 @@ public class ConsoleApplication {
         }
     }
 
+    private static void runCommandLoop(final Scanner scan, final WorkingDirectory workingDirectory) {
+        var isRunning = true;
+        while (isRunning) {
+            try {
+                workingDirectory.printCurrentDirectory();
+                if (!scan.hasNextLine()) {
+                    break;
+                }
+
+                val input = scan.nextLine().strip();
+                if (StringUtils.isBlank(input)) {
+                    continue;
+                }
+
+                isRunning = processCommand(workingDirectory, input.split("\\s+"));
+            } catch (Exception thrown) {
+                System.out.println("Ошибка: " + thrown.getMessage());
+                log.error("Внештатная ситуация: исключение во время выполнения команды", thrown);
+            }
+        }
+    }
+
+    private static boolean processCommand(final WorkingDirectory workingDirectory, final String[] words) {
+        if (words.length == 0) {
+            return true;
+        }
+
+        val command = words[0];
+        if ("exit".equals(command)) {
+            log.info("Штатная ситуация: завершение работы программы пользователем");
+            return false;
+        }
+
+        executeCommand(workingDirectory, command, words);
+        return true;
+    }
+
+    private static void executeCommand(
+        final WorkingDirectory workingDirectory,
+        final String command,
+        final String[] words) {
+
+        switch (command) {
+            case "cd" -> handleCdCommand(workingDirectory, words);
+            case "istChildSbd" -> handleIsChildCommand(workingDirectory, words);
+            case "parPath" -> handleStatus(workingDirectory.printParentPath());
+            case "dir" -> handleDirCommand(workingDirectory, words);
+            case "tree" -> handleTreeCommand(workingDirectory, words);
+            case "mkdir" -> handleMkdirCommand(workingDirectory, words);
+            case "find" -> handleFindCommand(workingDirectory, words);
+            case "truncate" -> handleTruncateCommand(workingDirectory, words);
+            case "help" -> {
+                printHelp();
+                log.info("Штатная ситуация: выведена справка по командам");
+            }
+            default -> {
+                System.out.println("Неизвестная команда. Введите 'help' для справки.");
+                log.warn("Внештатная ситуация: введена неизвестная команда -> '{}'", command);
+            }
+        }
+    }
+
+    private static void handleCdCommand(final WorkingDirectory workingDirectory, final String[] words) {
+        if (words.length < 2) {
+            System.out.println("Недостаточно аргументов");
+            log.warn("Внештатная ситуация: команда 'cd' вызвана без аргументов");
+            return;
+        }
+        handleStatus(workingDirectory.toSubdirectory(words[words.length - 1]));
+    }
+
+    private static void handleIsChildCommand(final WorkingDirectory workingDirectory, final String[] words) {
+        if (words.length < 2) {
+            System.out.println("Недостаточно аргументов");
+            log.warn("Внештатная ситуация: команда 'istChildSbd' вызвана без аргументов");
+            return;
+        }
+        handleStatus(workingDirectory.isItChildDirectory(words[words.length - 1]));
+    }
+
+    private static void handleDirCommand(final WorkingDirectory workingDirectory, final String[] words) {
+        val args = Arrays.asList(words);
+        val onlyDirectoryFlag = args.contains("-d");
+        val onlyFirstLevelSearchFlag = !args.contains("-all");
+        handleStatus(workingDirectory.print(onlyDirectoryFlag, onlyFirstLevelSearchFlag));
+    }
+
+    private static void handleTreeCommand(final WorkingDirectory workingDirectory, final String[] words) {
+        val targetPath = extractTargetPath(words);
+        handleStatus(workingDirectory.drawFileTree(targetPath));
+    }
+
+    private static void handleMkdirCommand(final WorkingDirectory workingDirectory, final String[] words) {
+        if (words.length < 2) {
+            System.out.println("Недостаточно аргументов");
+            log.warn("Внештатная ситуация: команда 'mkdir' вызвана без аргументов");
+            return;
+        }
+        handleStatus(workingDirectory.createNewDirectory(words[words.length - 1]));
+    }
+
+    private static void handleFindCommand(final WorkingDirectory workingDirectory, final String[] words) {
+        if (words.length < 2) {
+            System.out.println("Недостаточно аргументов");
+            log.warn("Внештатная ситуация: команда 'find' вызвана без аргументов");
+            return;
+        }
+        val onlyDirectories = Arrays.asList(words).contains("-d");
+        if (onlyDirectories && words.length < 3) {
+            System.out.println("Недостаточно аргументов");
+            log.warn("Внештатная ситуация: команда 'find' вызвана без аргументов");
+            return;
+        }
+        handleStatus(workingDirectory.findFile(words[words.length - 1], onlyDirectories));
+    }
+
+    private static void handleTruncateCommand(final WorkingDirectory workingDirectory, final String[] words) {
+        if (words.length < 2) {
+            System.out.println("Недостаточно аргументов");
+            log.warn("Внештатная ситуация: команда 'truncate' вызвана без аргументов");
+            return;
+        }
+        val recursive = Arrays.asList(words).contains("-d");
+        if (recursive && words.length < 3) {
+            System.out.println("Недостаточно аргументов");
+            log.warn("Внештатная ситуация: команда 'truncate' вызвана без аргументов");
+            return;
+        }
+        handleStatus(workingDirectory.truncate(words[words.length - 1], recursive));
+    }
+
+    private static String extractTargetPath(final String[] words) {
+        for (var index = 1; index < words.length; index++) {
+            if ("-o".equals(words[index]) && index + 1 < words.length) {
+                return words[index + 1];
+            }
+        }
+        return null;
+    }
+
     private static void handleStatus(final OperationResult status) {
         if (status.status() == OperationResult.Status.OK) {
             log.info("Штатная ситуация: {}", status.message());
-        } else {
-            System.out.println("Ошибка: " + status.message());
-            log.warn("Внештатная ситуация: {}", status.message());
+            return;
         }
+        System.out.println("Ошибка: " + status.message());
+        log.warn("Внештатная ситуация: {}", status.message());
     }
 
     private static void printHelp() {
