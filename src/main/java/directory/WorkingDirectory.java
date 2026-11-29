@@ -134,19 +134,31 @@ public class WorkingDirectory {
         val sortedFiles = Arrays.stream(filesInDir)
             .sorted(Comparator.comparing(File::getName))
             .toList();
+        sortedFiles.forEach(currentFile -> printEntry(currentFile, prefix, directoriesOnly, firstLevelOnly));
+    }
 
-        for (val currentFile : sortedFiles) {
-            if (firstLevelOnly) {
-                if (!directoriesOnly || currentFile.isDirectory()) {
-                    System.out.println(prefix + "│  " + currentFile.getName());
-                }
-            } else if (Files.isSymbolicLink(currentFile.toPath())) {
-                if (!directoriesOnly || currentFile.isDirectory()) {
-                    System.out.println(prefix + "│  " + currentFile.getName() + " [symlink]");
-                }
-            } else {
-                printRecursive(currentFile, prefix + "│  ", directoriesOnly, false);
+    private void printEntry(
+        final File currentFile,
+        final String prefix,
+        final boolean directoriesOnly,
+        final boolean firstLevelOnly) {
+
+        if (firstLevelOnly) {
+            if (!directoriesOnly || currentFile.isDirectory()) {
+                System.out.println(prefix + "│  " + currentFile.getName());
             }
+            return;
+        }
+        if (Files.isSymbolicLink(currentFile.toPath())) {
+            if (!directoriesOnly || currentFile.isDirectory()) {
+                System.out.println(prefix + "│  " + currentFile.getName() + " [symlink]");
+            }
+            return;
+        }
+        try {
+            printRecursive(currentFile, prefix + "│  ", directoriesOnly, false);
+        } catch (IOException thrown) {
+            log.error("Ошибка при обходе вложенного каталога: {}", currentFile.getAbsolutePath(), thrown);
         }
     }
 
