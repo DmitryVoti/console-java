@@ -315,15 +315,11 @@ public class WorkingDirectory {
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
         val files = dir.listFiles();
-        if (files != null) {
-            for (val file : files) {
-                if (file.getName().equals(targetName) && file.isDirectory()) {
-                    System.out.println("true");
-                    val msg = "Подкаталог '" + targetName + "' существует в текущем каталоге";
-                    log.info("Штатная ситуация: {}", msg);
-                    return new OperationResult(OperationResult.Status.OK, msg);
-                }
-            }
+        if (files != null && Arrays.stream(files).anyMatch(file -> file.getName().equals(targetName) && file.isDirectory())) {
+            System.out.println("true");
+            val msg = "Подкаталог '" + targetName + "' существует в текущем каталоге";
+            log.info("Штатная ситуация: {}", msg);
+            return new OperationResult(OperationResult.Status.OK, msg);
         }
         System.out.println("false");
         val errorMsg = "Дочерняя папка '" + targetName + "' не найдена";
