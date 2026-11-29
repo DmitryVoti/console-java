@@ -485,25 +485,23 @@ public class WorkingDirectory {
     /**
      * Рекурсивный вспомогательный метод для очистки содержимого каталога перед удалением.
      *
-     * @param dir                   каталог для очистки
+     * @param dir каталог для очистки
      * @return true, если удаление прошло успешно
      */
-    private boolean deleteSb(final File dir) {
+    private boolean deleteSubtree(final File dir) {
         val files = dir.listFiles();
         if (files == null) {
             return false;
         }
-        boolean result = true;
-        for (val file : files) {
-            if (Files.isSymbolicLink(file.toPath()) || !file.isDirectory()) {
-                val deletedFile = file.delete();
-                result = deletedFile && result;
-            } else {
-                val deletedSubtree = deleteSb(file);
-                val deletedSubdirectory = file.delete();
-                result = deletedSubtree && deletedSubdirectory && result;
-            }
+        return Arrays.stream(files)
+            .map(this::deleteEntry)
+            .reduce(true, (acc, item) -> acc && item);
+    }
+
+    private boolean deleteEntry(final File file) {
+        if (Files.isSymbolicLink(file.toPath()) || !file.isDirectory()) {
+            return file.delete();
         }
-        return result;
+        return deleteSubtree(file) && file.delete();
     }
 }
