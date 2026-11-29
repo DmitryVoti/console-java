@@ -1,6 +1,8 @@
 package directory;
 
 import lombok.Getter;
+import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.apache.commons.lang3.StringUtils;
@@ -22,9 +24,14 @@ import java.util.Comparator;
  * а также поиск файлов и построение дерева каталогов.
  */
 @Getter
+@FieldDefaults(makeFinal = true)
 @Slf4j
 public class WorkingDirectory {
+
+    @NonFinal
     private static WorkingDirectory instance;
+
+    @NonFinal
     private String directoryName;
 
     /**
