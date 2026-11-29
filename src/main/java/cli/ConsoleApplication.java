@@ -37,6 +37,9 @@ public class ConsoleApplication {
             while (isRunning) {
                 try {
                     wd.printCurrentDirectory();
+                    if (!scan.hasNextLine()) {
+                        break;
+                    }
                     val input = scan.nextLine().strip();
                     if (input.isEmpty()) {
                         continue;
