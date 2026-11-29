@@ -161,33 +161,16 @@ public class WorkingDirectory {
     public OperationResult drawFileTree(final String path) {
         try {
             val dir = new File(directoryName);
-            if (!dir.exists()) {
-                val errorMsg = "Невозможно отрисовать дерево, путь " + directoryName + " не существует";
+            if (!dir.exists() || !dir.isDirectory()) {
+                val errorMsg = "Невозможно отрисовать дерево, путь " + directoryName + " не существует или не является каталогом";
                 log.error("Внештатная ситуация: {}", errorMsg);
                 return new OperationResult(OperationResult.Status.ERROR, errorMsg);
             }
             if (StringUtils.isNotBlank(path)) {
-                val outputFile = new File(path, "directory_structure.txt");
-                val parentDir = outputFile.getParentFile();
-                if (parentDir != null && !parentDir.exists()) {
-                    parentDir.mkdirs();
-                }
-                try (val fileOut = new PrintStream(
-                    new FileOutputStream(outputFile),
-                    true,
-                    StandardCharsets.UTF_8)) {
-
-                    fileOut.println(dir.getName());
-                    drawFileTreeRecursive(dir, "", fileOut);
-                } catch (IOException thrown) {
-                    val errorMsg = "Не удалось записать дерево в файл: " + thrown.getMessage();
-                    log.error("Внештатная ситуация: {}", errorMsg, thrown);
-                    return new OperationResult(OperationResult.Status.ERROR, errorMsg);
-                }
-            } else {
-                System.out.println(dir.getName());
-                drawFileTreeRecursive(dir, "", System.out);
+                return writeTreeToFile(dir, path);
             }
+            System.out.println(dir.getName());
+            drawFileTreeRecursive(dir, "", System.out);
             val msg = "Дерево каталогов успешно отрисовано для: " + directoryName;
             log.info("Штатная ситуация: {}", msg);
             return new OperationResult(OperationResult.Status.OK, msg);
@@ -196,6 +179,36 @@ public class WorkingDirectory {
             log.error("Внештатная ситуация: {}", errorMsg, thrown);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
+    }
+
+    private OperationResult writeTreeToFile(final File dir, final String path) {
+        val outputFile = new File(path, "directory_structure.txt");
+        val parentDir = outputFile.getParentFile();
+        if (parentDir != null && !parentDir.exists() && !parentDir.mkdirs()) {
+            val errorMsg = "Не удалось создать каталоги для файла вывода: " + parentDir.getAbsolutePath();
+            log.error("Внештатная ситуация: {}", errorMsg);
+            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+        }
+        try (val fileOut = new PrintStream(
+            new FileOutputStream(outputFile),
+            true,
+            StandardCharsets.UTF_8)) {
+
+            fileOut.println(dir.getName());
+            drawFileTreeRecursive(dir, "", fileOut);
+            if (fileOut.checkError()) {
+                val errorMsg = "Ошибка записи при сохранении дерева в файл: " + outputFile.getAbsolutePath();
+                log.error("Внештатная ситуация: {}", errorMsg);
+                return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            }
+        } catch (IOException thrown) {
+            val errorMsg = "Не удалось записать дерево в файл: " + thrown.getMessage();
+            log.error("Внештатная ситуация: {}", errorMsg, thrown);
+            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+        }
+        val msg = "Дерево каталогов успешно сохранено в файл: " + outputFile.getAbsolutePath();
+        log.info("Штатная ситуация: {}", msg);
+        return new OperationResult(OperationResult.Status.OK, msg);
     }
 
     /**
@@ -470,7 +483,6 @@ public class WorkingDirectory {
      * Рекурсивный вспомогательный метод для очистки содержимого каталога перед удалением.
      *
      * @param dir                   каталог для очистки
-     * @param includeSubdirectories флаг разрешения рекурсивного удаления вложенных папок
      * @return true, если удаление прошло успешно
      */
     private boolean deleteSb(final File dir) {
