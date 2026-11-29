@@ -265,8 +265,7 @@ public class WorkingDirectory {
      * @return объект {@link OperationResult} со статусом выполнения
      */
     public OperationResult printParentPath() {
-        val dir = new File(directoryName);
-        val parent = dir.getParentFile();
+        val parent = new File(directoryName).getParentFile();
         if (parent == null) {
             val errorMsg = "Родительский каталог отсутствует (текущий каталог — корень)";
             log.warn("Внештатная ситуация: {}", errorMsg);
@@ -284,8 +283,7 @@ public class WorkingDirectory {
      * @return объект {@link OperationResult} со статусом выполнения
      */
     public OperationResult toParentDirectory() {
-        val dir = new File(directoryName);
-        val parent = dir.getParentFile();
+        val parent = new File(directoryName).getParentFile();
         if (parent == null) {
             val errorMsg = "Невозможно перейти к родителю — родительский каталог отсутствует";
             log.warn("Внештатная ситуация: {}", errorMsg);
