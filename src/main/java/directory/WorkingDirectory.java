@@ -415,7 +415,9 @@ public class WorkingDirectory {
                 log.warn("Внештатная ситуация: {}", errorMsg);
                 return new OperationResult(OperationResult.Status.ERROR, errorMsg);
             }
-            val deletedContents = deleteSb(file, includeSubdirectories);
+            val deletedContents = includeSubdirectories
+                ? deleteSb(file, includeSubdirectories)
+                : true;
             val deletedTarget = file.delete();
             val success = deletedContents && deletedTarget;
             if (!success) {
