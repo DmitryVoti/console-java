@@ -29,15 +29,13 @@ public class ConsoleApplication {
         log.info("Запуск консольного приложения 'WorkingDirectory'");
         initiateStartDirectory();
 
-        val scan = new Scanner(System.in);
-        try {
+        try (val scan = new Scanner(System.in)) {
             val workingDirectory = WorkingDirectory.getInstance(DEFAULT_DIRECTORY_NAME);
             runCommandLoop(scan, workingDirectory);
         } catch (Exception thrown) {
             System.out.println("Ошибка инициализации: " + thrown.getMessage());
             log.error("Критическая ошибка при инициализации WorkingDirectory", thrown);
         } finally {
-            scan.close();
             log.info("Программа завершила свою работу");
         }
     }
