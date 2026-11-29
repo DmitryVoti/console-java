@@ -5,7 +5,10 @@ import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.apache.commons.lang3.StringUtils;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -415,7 +418,7 @@ public class WorkingDirectory {
                 return new OperationResult(OperationResult.Status.ERROR, errorMsg);
             }
             val deletedContents = includeSubdirectories
-                ? deleteSb(file, includeSubdirectories)
+                ? deleteSb(file)
                 : true;
             val deletedTarget = file.delete();
             val success = deletedContents && deletedTarget;
@@ -437,11 +440,10 @@ public class WorkingDirectory {
     /**
      * Рекурсивный вспомогательный метод для очистки содержимого каталога перед удалением.
      *
-     * @param dir                   каталог для очистки
-     * @param includeSubdirectories флаг разрешения рекурсивного удаления вложенных папок
+     * @param dir каталог для очистки
      * @return true, если удаление прошло успешно
      */
-    private boolean deleteSb(final File dir, final boolean includeSubdirectories) {
+    private boolean deleteSb(final File dir) {
         val files = dir.listFiles();
         if (files == null) {
             return true;
@@ -451,11 +453,10 @@ public class WorkingDirectory {
             if (!file.isDirectory()) {
                 val deletedFile = file.delete();
                 result = deletedFile && result;
-            } else if (includeSubdirectories) {
-                val deletedSubtree = deleteSb(file, true);
-                val deletedSubdirectory = file.delete();
-                result = deletedSubtree && deletedSubdirectory && result;
             }
+            val deletedSubtree = deleteSb(file);
+            val deletedSubdirectory = file.delete();
+            result = deletedSubtree && deletedSubdirectory && result;
         }
         return result;
     }
