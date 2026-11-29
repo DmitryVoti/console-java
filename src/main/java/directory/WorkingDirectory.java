@@ -469,17 +469,18 @@ public class WorkingDirectory {
     /**
      * Рекурсивный вспомогательный метод для очистки содержимого каталога перед удалением.
      *
-     * @param dir каталог для очистки
+     * @param dir                   каталог для очистки
+     * @param includeSubdirectories флаг разрешения рекурсивного удаления вложенных папок
      * @return true, если удаление прошло успешно
      */
     private boolean deleteSb(final File dir) {
         val files = dir.listFiles();
         if (files == null) {
-            return true;
+            return false;
         }
         boolean result = true;
         for (val file : files) {
-            if (!file.isDirectory()) {
+            if (Files.isSymbolicLink(file.toPath()) || !file.isDirectory()) {
                 val deletedFile = file.delete();
                 result = deletedFile && result;
             } else {
