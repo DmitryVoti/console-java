@@ -415,27 +415,11 @@ public class WorkingDirectory {
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
         try (val stream = Files.walk(Paths.get(directoryName))) {
-            if (!onlyDirectories) {
-                stream.filter(Files::isRegularFile)
-                    .map(Path::toAbsolutePath)
-                    .filter(candidatePath -> {
-                        val name = candidatePath.getFileName().toString().toLowerCase();
-                        val search = filename.toLowerCase();
-                        return search.startsWith(".") ? name.endsWith(search) : name.contains(search);
-                    })
-                    .map(Path::toString)
-                    .forEach(System.out::println);
-            } else {
-                stream.filter(Files::isDirectory)
-                    .map(Path::toAbsolutePath)
-                    .filter(candidatePath -> {
-                        val name = candidatePath.getFileName().toString().toLowerCase();
-                        val search = filename.toLowerCase();
-                        return name.contains(search);
-                    })
-                    .map(Path::toString)
-                    .forEach(System.out::println);
-            }
+            stream.filter(onlyDirectories ? Files::isDirectory : Files::isRegularFile)
+                .map(Path::toAbsolutePath)
+                .filter(candidatePath -> matchesSearch(candidatePath, filename, onlyDirectories))
+                .map(Path::toString)
+                .forEach(System.out::println);
             val msg = "Поиск '" + filename + "' успешно выполнен";
             log.info("Штатная ситуация: {}", msg);
             return new OperationResult(OperationResult.Status.OK, msg);
@@ -444,6 +428,21 @@ public class WorkingDirectory {
             log.error("Внештатная ситуация: {}", errorMsg, thrown);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
+    }
+
+    private boolean matchesSearch(
+        final Path candidatePath,
+        final String filename,
+        final boolean onlyDirectories) {
+
+        val name = candidatePath.getFileName().toString().toLowerCase();
+        val search = filename.toLowerCase();
+        if (onlyDirectories) {
+            return name.contains(search);
+        }
+        return search.startsWith(".")
+            ? name.endsWith(search)
+            : name.contains(search);
     }
 
     /**
