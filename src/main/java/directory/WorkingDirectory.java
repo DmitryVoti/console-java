@@ -283,6 +283,12 @@ public class WorkingDirectory {
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
         val dir = new File(directoryName);
+        if (!dir.isDirectory()) {
+            System.out.println("false");
+            val errorMsg = "Текущий путь не является каталогом: " + directoryName;
+            log.error("Внештатная ситуация: {}", errorMsg);
+            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+        }
         val files = dir.listFiles();
         if (files != null) {
             for (val file : files) {
