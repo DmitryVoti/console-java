@@ -85,6 +85,11 @@ public class WorkingDirectory {
     public OperationResult print(final boolean directoriesOnly, final boolean firstLevelOnly) {
         try {
             val dir = new File(directoryName);
+            if (!dir.exists() || !dir.isDirectory()) {
+                val errorMsg = "Путь не существует или не является каталогом: " + directoryName;
+                log.error("Внештатная ситуация: {}", errorMsg);
+                return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            }
             printRecursive(dir, "", directoriesOnly, firstLevelOnly);
             val msg = "Выведено содержимое каталога: " + directoryName;
             log.info("Штатная ситуация: {}", msg);
@@ -235,16 +240,15 @@ public class WorkingDirectory {
     public OperationResult toParentDirectory() {
         val dir = new File(directoryName);
         val parent = dir.getParentFile();
-        if (parent != null) {
-            this.directoryName = parent.getAbsolutePath();
-            val msg = "Выполнен переход в родительский каталог: " + directoryName;
-            log.info("Штатная ситуация: {}", msg);
-            return new OperationResult(OperationResult.Status.OK, msg);
-        } else {
+        if (parent == null) {
             val errorMsg = "Невозможно перейти к родителю — родительский каталог отсутствует";
             log.warn("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
+        this.directoryName = parent.getAbsolutePath();
+        val msg = "Выполнен переход в родительский каталог: " + directoryName;
+        log.info("Штатная ситуация: {}", msg);
+        return new OperationResult(OperationResult.Status.OK, msg);
     }
 
     /**
@@ -323,18 +327,18 @@ public class WorkingDirectory {
      * @return объект {@link OperationResult} со статусом выполнения
      */
     public OperationResult createNewDirectory(final String name) {
-        val dir = new File(directoryName);
         if (StringUtils.isBlank(name)) {
             val errorMsg = "Имя подкаталога не может быть пустым";
             log.warn("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
-        val subFolder = new File(dir, name);
-        if (!dir.exists()) {
-            val errorMsg = "Невозможно создать подкаталог, родительский каталог не существует: " + directoryName;
+        val dir = new File(directoryName);
+        if (!dir.exists() || !dir.isDirectory()) {
+            val errorMsg = "Невозможно создать подкаталог, родительский каталог не существует или не является каталогом: " + directoryName;
             log.error("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
+        val subFolder = new File(dir, name);
         if (subFolder.exists()) {
             val errorMsg = "Подкаталог '" + name + "' уже существует";
             log.warn("Внештатная ситуация: {}", errorMsg);
