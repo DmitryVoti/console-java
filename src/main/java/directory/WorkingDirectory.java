@@ -259,7 +259,7 @@ public class WorkingDirectory {
                 drawFileTreeRecursive(currentFile, prefix + "│   ", ps);
             }
         }
-        val lastFile = sortedFiles.get(sortedFiles.size() - 1);
+        val lastFile = sortedFiles.getLast();
         ps.println(prefix + "└── " + lastFile.getName());
         if (lastFile.isDirectory() && !Files.isSymbolicLink(lastFile.toPath())) {
             drawFileTreeRecursive(lastFile, prefix + "    ", ps);
