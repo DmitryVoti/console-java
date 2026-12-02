@@ -121,7 +121,8 @@ public class WorkingDirectory {
         final File dir,
         final String prefix,
         final boolean directoriesOnly,
-        final boolean firstLevelOnly) throws IOException {
+        final boolean firstLevelOnly
+    ) throws IOException {
 
         if (!dir.exists()) {
             throw new IOException("Путь не существует: " + dir.getAbsolutePath());
@@ -146,7 +147,8 @@ public class WorkingDirectory {
         final File currentFile,
         final String prefix,
         final boolean directoriesOnly,
-        final boolean firstLevelOnly) {
+        final boolean firstLevelOnly
+    ) {
 
         if (firstLevelOnly) {
             if (!directoriesOnly || currentFile.isDirectory()) {
@@ -238,7 +240,8 @@ public class WorkingDirectory {
     private void drawFileTreeRecursive(
         final File dir,
         final String prefix,
-        final PrintStream ps) {
+        final PrintStream ps
+    ) {
 
         if (!dir.isDirectory() || Files.isSymbolicLink(dir.toPath())) {
             return;
@@ -439,7 +442,8 @@ public class WorkingDirectory {
     private boolean matchesSearch(
         final Path candidatePath,
         final String filename,
-        final boolean onlyDirectories) {
+        final boolean onlyDirectories
+    ) {
 
         val name = candidatePath.getFileName().toString().toLowerCase();
         val search = filename.toLowerCase();

@@ -80,7 +80,8 @@ public class ConsoleApplication {
     private static void executeCommand(
         final WorkingDirectory workingDirectory,
         final String command,
-        final String[] words) {
+        final String[] words
+    ) {
 
         switch (command) {
             case "cd" -> handleCdCommand(workingDirectory, words);
