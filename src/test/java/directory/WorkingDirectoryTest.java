@@ -1,5 +1,6 @@
 package directory;
 
+import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.junit.jupiter.api.AfterEach;
@@ -22,8 +23,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @FieldDefaults(makeFinal = true)
 @DisplayName("WorkingDirectory: расширенное тестирование (исключения, ветки, дефекты)")
 class WorkingDirectoryTest {
-    PrintStream standardOut = System.out;
-    ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
+    @NonNull PrintStream standardOut = System.out;
+    @NonNull ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
 
     @BeforeEach
     void setUp() throws IOException {

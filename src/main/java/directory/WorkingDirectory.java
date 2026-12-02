@@ -1,5 +1,6 @@
 package directory;
 
+import jakarta.annotation.Nullable;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
@@ -28,7 +29,9 @@ import java.util.Comparator;
 @FieldDefaults(makeFinal = true)
 @Slf4j
 public class WorkingDirectory {
-    @NonFinal private static WorkingDirectory instance;
+    @Nullable
+    @NonFinal
+    private static WorkingDirectory instance;
 
     @NonNull
     @NonFinal

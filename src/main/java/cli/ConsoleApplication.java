@@ -12,8 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 
 @Slf4j
 public class ConsoleApplication {
-    @NonNull
-    private static final String DEFAULT_DIRECTORY_NAME = "my_folder";
+    @NonNull private static final String DEFAULT_DIRECTORY_NAME = "my_folder";
 
     public static void initiateStartDirectory() {
         val initialDir = new File(DEFAULT_DIRECTORY_NAME);
