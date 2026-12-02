@@ -1,6 +1,7 @@
 package directory;
 
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
@@ -27,10 +28,11 @@ import java.util.Comparator;
 @FieldDefaults(makeFinal = true)
 @Slf4j
 public class WorkingDirectory {
-
     @NonFinal private static WorkingDirectory instance;
 
-    @NonFinal private String directoryName;
+    @NonNull
+    @NonFinal
+    private String directoryName;
 
     /**
      * Приватный конструктор для реализации шаблона Singleton.

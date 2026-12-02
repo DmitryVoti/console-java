@@ -5,12 +5,14 @@ import directory.WorkingDirectory;
 import java.io.File;
 import java.util.Arrays;
 import java.util.Scanner;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.apache.commons.lang3.StringUtils;
 
 @Slf4j
 public class ConsoleApplication {
+    @NonNull
     private static final String DEFAULT_DIRECTORY_NAME = "my_folder";
 
     public static void initiateStartDirectory() {
