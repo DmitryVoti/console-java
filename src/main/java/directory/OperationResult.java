@@ -1,8 +1,13 @@
 package directory;
 
+import lombok.Builder;
 import lombok.NonNull;
 
-public record OperationResult(@NonNull Status status, @NonNull String message) {
+@Builder
+public record OperationResult(
+    @NonNull Status status,
+    @NonNull String message
+) {
     public enum Status {
         OK,
         ERROR
