@@ -28,11 +28,9 @@ import java.util.Comparator;
 @Slf4j
 public class WorkingDirectory {
 
-    @NonFinal
-    private static WorkingDirectory instance;
+    @NonFinal private static WorkingDirectory instance;
 
-    @NonFinal
-    private String directoryName;
+    @NonFinal private String directoryName;
 
     /**
      * Приватный конструктор для реализации шаблона Singleton.
