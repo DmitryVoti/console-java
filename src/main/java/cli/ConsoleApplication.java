@@ -19,6 +19,7 @@ public class ConsoleApplication {
     public static void initiateStartDirectory() {
         val initialDir = new File(DEFAULT_DIRECTORY_NAME);
         if (!initialDir.exists()) {
+            log.debug("Стартовый каталог не найден, пробуем создать: {}", initialDir.getAbsolutePath());
             if (initialDir.mkdir()) {
                 log.info("Создан стартовый каталог: {}", initialDir.getAbsolutePath());
             } else {
@@ -56,6 +57,7 @@ public class ConsoleApplication {
                     continue;
                 }
 
+                log.debug("Получена строка ввода: '{}'", input);
                 isRunning = processCommand(workingDirectory, input.split("\\s+"));
             } catch (Exception thrown) {
                 System.out.println("Ошибка: " + thrown.getMessage());
@@ -74,6 +76,7 @@ public class ConsoleApplication {
         }
 
         val command = words[0];
+        log.debug("Обработка команды: '{}'", command);
         if ("exit".equals(command)) {
             log.info("Штатная ситуация: завершение работы программы пользователем");
             return false;
