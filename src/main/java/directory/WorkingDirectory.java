@@ -48,7 +48,7 @@ public class WorkingDirectory {
      * @param directoryName путь к каталогу
      * @throws IOException если путь некорректен
      */
-    private WorkingDirectory(final String directoryName) throws IOException {
+    private WorkingDirectory(@NonNull final String directoryName) throws IOException {
         this.directoryName = new File(directoryName).getCanonicalPath();
         log.debug("Инициализирован рабочий каталог Singleton: {}", this.directoryName);
     }
@@ -61,7 +61,7 @@ public class WorkingDirectory {
      * @return единственный экземпляр {@link WorkingDirectory}
      * @throws IOException если каталог не существует или путь не является директорией
      */
-    public static WorkingDirectory getInstance(final String directoryName) throws IOException {
+    public static WorkingDirectory getInstance(@NonNull final String directoryName) throws IOException {
         log.debug("Запрос экземпляра Singleton для каталога: {}", directoryName);
         val dir = new File(directoryName);
         if (!dir.exists()) {
@@ -134,8 +134,8 @@ public class WorkingDirectory {
      * @throws IOException если путь не существует или не удалось прочитать каталог
      */
     private void printRecursive(
-        final File dir,
-        final String prefix,
+        @NonNull final File dir,
+        @NonNull final String prefix,
         final boolean directoriesOnly,
         final boolean firstLevelOnly
     ) throws IOException {
@@ -158,8 +158,8 @@ public class WorkingDirectory {
     }
 
     private void printEntry(
-        final File currentFile,
-        final String prefix,
+        @NonNull final File currentFile,
+        @NonNull final String prefix,
         final boolean directoriesOnly,
         final boolean firstLevelOnly
     ) {
@@ -191,7 +191,7 @@ public class WorkingDirectory {
      * @param path директория для сохранения файла структуры (может быть null)
      * @return объект {@link OperationResult} со статусом выполнения операции
      */
-    public OperationResult drawFileTree(final String path) {
+    public OperationResult drawFileTree(@Nullable final String path) {
         try {
             log.debug("Отрисовка дерева каталогов для {} (outputPath={})", directoryName, path);
             val dir = new File(directoryName);
@@ -215,7 +215,7 @@ public class WorkingDirectory {
         }
     }
 
-    private OperationResult writeTreeToFile(final File dir, final String path) {
+    private OperationResult writeTreeToFile(@NonNull final File dir, @NonNull final String path) {
         log.debug("Сохранение дерева каталогов {} в файл по пути {}", dir.getAbsolutePath(), path);
         val outputFile = new File(path, "directory_structure.txt");
         val parentDir = outputFile.getParentFile();
@@ -255,9 +255,9 @@ public class WorkingDirectory {
      * @param ps     поток вывода (в файл или консоль)
      */
     private void drawFileTreeRecursive(
-        final File dir,
-        final String prefix,
-        final PrintStream ps
+        @NonNull final File dir,
+        @NonNull final String prefix,
+        @NonNull final PrintStream ps
     ) {
 
         if (!dir.isDirectory() || Files.isSymbolicLink(dir.toPath())) {
@@ -328,7 +328,7 @@ public class WorkingDirectory {
      * @param targetName имя проверяемого каталога
      * @return объект {@link OperationResult} со статусом выполнения
      */
-    public OperationResult isItChildDirectory(final String targetName) {
+    public OperationResult isItChildDirectory(@Nullable final String targetName) {
         log.debug("Проверка наличия дочернего каталога '{}' в {}", targetName, directoryName);
         if (isBlank(targetName)) {
             val errorMsg = "Имя искомой директории не может быть пустым";
@@ -362,7 +362,7 @@ public class WorkingDirectory {
      * @param name имя подкаталога или ".."
      * @return объект {@link OperationResult} со статусом выполнения
      */
-    public OperationResult toSubdirectory(final String name) {
+    public OperationResult toSubdirectory(@Nullable final String name) {
         log.debug("Переход в подкаталог '{}' из {}", name, directoryName);
         val dir = new File(directoryName);
         if (!FileUtils.isDirectory(dir)) {
@@ -402,7 +402,7 @@ public class WorkingDirectory {
      * @param name имя создаваемой папки
      * @return объект {@link OperationResult} со статусом выполнения
      */
-    public OperationResult createNewDirectory(final String name) {
+    public OperationResult createNewDirectory(@Nullable final String name) {
         log.debug("Создание каталога '{}' в {}", name, directoryName);
         if (isBlank(name)) {
             val errorMsg = "Имя подкаталога не может быть пустым";
@@ -439,7 +439,7 @@ public class WorkingDirectory {
      * @param onlyDirectories если true, искать только директории
      * @return объект {@link OperationResult} со статусом выполнения
      */
-    public OperationResult findFile(final String filename, final boolean onlyDirectories) {
+    public OperationResult findFile(@Nullable final String filename, final boolean onlyDirectories) {
         log.debug("Поиск '{}' в {} (onlyDirectories={})", filename, directoryName, onlyDirectories);
         if (isBlank(filename)) {
             val errorMsg = "Имя искомого файла или каталога не может быть пустым";
@@ -463,8 +463,8 @@ public class WorkingDirectory {
     }
 
     private boolean matchesSearch(
-        final Path candidatePath,
-        final String filename,
+        @NonNull final Path candidatePath,
+        @NonNull final String filename,
         final boolean onlyDirectories
     ) {
 
@@ -486,7 +486,7 @@ public class WorkingDirectory {
      * @param includeSubdirectories если true, удалять каталог вместе со всем содержимым
      * @return объект {@link OperationResult} со статусом выполнения
      */
-    public OperationResult truncate(final String filename, final boolean includeSubdirectories) {
+    public OperationResult truncate(@Nullable final String filename, final boolean includeSubdirectories) {
         log.debug("Удаление '{}' из {} (includeSubdirectories={})", filename, directoryName, includeSubdirectories);
         if (isBlank(filename)) {
             val errorMsg = "Имя файла или каталога для удаления не может быть пустым";
@@ -522,7 +522,7 @@ public class WorkingDirectory {
      * @param dir каталог для очистки
      * @return true, если удаление прошло успешно
      */
-    private boolean deleteSubtree(final File dir) {
+    private boolean deleteSubtree(@NonNull final File dir) {
         log.debug("Очистка содержимого каталога: {}", dir.getAbsolutePath());
         return ofNullable(dir.listFiles())
             .map(files -> Arrays.stream(files)
@@ -531,7 +531,7 @@ public class WorkingDirectory {
             .orElse(false);
     }
 
-    private boolean deleteEntry(final File file) {
+    private boolean deleteEntry(@NonNull final File file) {
         if (Files.isSymbolicLink(file.toPath()) || !file.isDirectory()) {
             return file.delete();
         }

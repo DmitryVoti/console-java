@@ -2,10 +2,11 @@ package cli;
 
 import directory.OperationResult;
 import directory.WorkingDirectory;
+import jakarta.annotation.Nullable;
 import java.io.File;
 import java.util.Arrays;
 import java.util.Scanner;
-import jakarta.annotation.Nullable;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 
@@ -41,7 +42,7 @@ public class ConsoleApplication {
         }
     }
 
-    private static void runCommandLoop(final Scanner scan, final WorkingDirectory workingDirectory) {
+    private static void runCommandLoop(@NonNull final Scanner scan, @NonNull final WorkingDirectory workingDirectory) {
         var isRunning = true;
         while (isRunning) {
             try {
@@ -63,7 +64,11 @@ public class ConsoleApplication {
         }
     }
 
-    private static boolean processCommand(final WorkingDirectory workingDirectory, final String[] words) {
+    private static boolean processCommand(
+        @NonNull final WorkingDirectory workingDirectory,
+        @NonNull final String[] words
+    ) {
+
         if (words.length == 0) {
             return true;
         }
@@ -79,9 +84,9 @@ public class ConsoleApplication {
     }
 
     private static void executeCommand(
-        final WorkingDirectory workingDirectory,
-        final String command,
-        final String[] words
+        @NonNull final WorkingDirectory workingDirectory,
+        @NonNull final String command,
+        @NonNull final String[] words
     ) {
 
         switch (command) {
@@ -104,37 +109,61 @@ public class ConsoleApplication {
         }
     }
 
-    private static void handleCdCommand(final WorkingDirectory workingDirectory, final String[] words) {
+    private static void handleCdCommand(
+        @NonNull final WorkingDirectory workingDirectory,
+        @NonNull final String[] words
+    ) {
+
         if (hasInsufficientArgs("cd", words, 2)) {
             return;
         }
         handleStatus(workingDirectory.toSubdirectory(words[words.length - 1]));
     }
 
-    private static void handleIsChildCommand(final WorkingDirectory workingDirectory, final String[] words) {
+    private static void handleIsChildCommand(
+        @NonNull final WorkingDirectory workingDirectory,
+        @NonNull final String[] words
+    ) {
+
         if (hasInsufficientArgs("istChildSbd", words, 2)) {
             return;
         }
         handleStatus(workingDirectory.isItChildDirectory(words[words.length - 1]));
     }
 
-    private static void handleDirCommand(final WorkingDirectory workingDirectory, final String[] words) {
+    private static void handleDirCommand(
+        @NonNull final WorkingDirectory workingDirectory,
+        @NonNull final String[] words
+    ) {
+
         val args = Arrays.asList(words);
         handleStatus(workingDirectory.print(args.contains("-d"), !args.contains("-all")));
     }
 
-    private static void handleTreeCommand(final WorkingDirectory workingDirectory, final String[] words) {
+    private static void handleTreeCommand(
+        @NonNull final WorkingDirectory workingDirectory,
+        @NonNull final String[] words
+    ) {
+
         handleStatus(workingDirectory.drawFileTree(extractTargetPath(words)));
     }
 
-    private static void handleMkdirCommand(final WorkingDirectory workingDirectory, final String[] words) {
+    private static void handleMkdirCommand(
+        @NonNull final WorkingDirectory workingDirectory,
+        @NonNull final String[] words
+    ) {
+
         if (hasInsufficientArgs("mkdir", words, 2)) {
             return;
         }
         handleStatus(workingDirectory.createNewDirectory(words[words.length - 1]));
     }
 
-    private static void handleFindCommand(final WorkingDirectory workingDirectory, final String[] words) {
+    private static void handleFindCommand(
+        @NonNull final WorkingDirectory workingDirectory,
+        @NonNull final String[] words
+    ) {
+
         if (hasInsufficientArgs("find", words, 2)) {
             return;
         }
@@ -145,7 +174,11 @@ public class ConsoleApplication {
         handleStatus(workingDirectory.findFile(words[words.length - 1], onlyDirectories));
     }
 
-    private static void handleTruncateCommand(final WorkingDirectory workingDirectory, final String[] words) {
+    private static void handleTruncateCommand(
+        @NonNull final WorkingDirectory workingDirectory,
+        @NonNull final String[] words
+    ) {
+
         if (hasInsufficientArgs("truncate", words, 2)) {
             return;
         }
@@ -157,8 +190,8 @@ public class ConsoleApplication {
     }
 
     private static boolean hasInsufficientArgs(
-        final String commandName,
-        final String[] words,
+        @Nullable final String commandName,
+        @NonNull final String[] words,
         final int minLength
     ) {
 
@@ -173,7 +206,7 @@ public class ConsoleApplication {
     }
 
     @Nullable
-    private static String extractTargetPath(final String[] words) {
+    private static String extractTargetPath(@NonNull final String[] words) {
         for (var index = 1; index < words.length; index++) {
             if ("-o".equals(words[index]) && index + 1 < words.length) {
                 return words[index + 1];
@@ -182,7 +215,7 @@ public class ConsoleApplication {
         return null;
     }
 
-    private static void handleStatus(final OperationResult status) {
+    private static void handleStatus(@NonNull final OperationResult status) {
         if (status.status() == OperationResult.Status.OK) {
             log.info("Штатная ситуация: {}", status.message());
             return;
