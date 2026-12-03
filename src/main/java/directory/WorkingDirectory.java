@@ -125,65 +125,6 @@ public class WorkingDirectory {
     }
 
     /**
-     * Рекурсивный вспомогательный метод для обхода и вывода содержимого каталога.
-     *
-     * @param dir             текущий файл или директория
-     * @param prefix          текстовый префикс для визуального оформления дерева
-     * @param directoriesOnly флаг вывода только директорий
-     * @param firstLevelOnly  флаг ограничения глубины первым уровнем
-     * @throws IOException если путь не существует или не удалось прочитать каталог
-     */
-    private void printRecursive(
-        @NonNull final File dir,
-        @NonNull final String prefix,
-        final boolean directoriesOnly,
-        final boolean firstLevelOnly
-    ) throws IOException {
-
-        if (!dir.exists()) {
-            throw new IOException("Путь не существует: " + dir.getAbsolutePath());
-        }
-        if (!(directoriesOnly && dir.isFile())) {
-            System.out.println(prefix + dir.getName());
-        }
-        if (!dir.isDirectory()) {
-            return;
-        }
-        ofNullable(dir.listFiles())
-            .map(Arrays::stream)
-            .orElseThrow(() -> new IOException("Не удалось прочитать содержимое каталога: " + dir.getAbsolutePath()))
-            .sorted(comparing(File::getName))
-            .toList()
-            .forEach(currentFile -> printEntry(currentFile, prefix, directoriesOnly, firstLevelOnly));
-    }
-
-    private void printEntry(
-        @NonNull final File currentFile,
-        @NonNull final String prefix,
-        final boolean directoriesOnly,
-        final boolean firstLevelOnly
-    ) {
-
-        if (firstLevelOnly) {
-            if (!directoriesOnly || currentFile.isDirectory()) {
-                System.out.println(prefix + "│  " + currentFile.getName());
-            }
-            return;
-        }
-        if (Files.isSymbolicLink(currentFile.toPath())) {
-            if (!directoriesOnly || currentFile.isDirectory()) {
-                System.out.println(prefix + "│  " + currentFile.getName() + " [symlink]");
-            }
-            return;
-        }
-        try {
-            printRecursive(currentFile, prefix + "│  ", directoriesOnly, false);
-        } catch (IOException thrown) {
-            log.error("Ошибка при обходе вложенного каталога: {}", currentFile.getAbsolutePath(), thrown);
-        }
-    }
-
-    /**
      * Отрисовывает иерархическое дерево файлов и папок.
      * Если передан путь, сохраняет структуру в файл `directory_structure.txt` по указанному пути,
      * иначе выводит результат в консоль.
@@ -212,75 +153,6 @@ public class WorkingDirectory {
             val errorMsg = "Не удалось отрисовать дерево: " + thrown.getMessage();
             log.error("Внештатная ситуация: {}", errorMsg, thrown);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
-        }
-    }
-
-    private OperationResult writeTreeToFile(@NonNull final File dir, @NonNull final String path) {
-        log.debug("Сохранение дерева каталогов {} в файл по пути {}", dir.getAbsolutePath(), path);
-        val outputFile = new File(path, "directory_structure.txt");
-        val parentDir = outputFile.getParentFile();
-        if (parentDir != null && !parentDir.exists() && !parentDir.mkdirs()) {
-            val errorMsg = "Не удалось создать каталоги для файла вывода: " + parentDir.getAbsolutePath();
-            log.error("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
-        }
-        try (val fileOut = new PrintStream(
-            new FileOutputStream(outputFile),
-            true,
-            StandardCharsets.UTF_8)
-        ) {
-
-            fileOut.println(dir.getName());
-            drawFileTreeRecursive(dir, "", fileOut);
-            if (fileOut.checkError()) {
-                val errorMsg = "Ошибка записи при сохранении дерева в файл: " + outputFile.getAbsolutePath();
-                log.error("Внештатная ситуация: {}", errorMsg);
-                return new OperationResult(OperationResult.Status.ERROR, errorMsg);
-            }
-        } catch (IOException thrown) {
-            val errorMsg = "Не удалось записать дерево в файл: " + thrown.getMessage();
-            log.error("Внештатная ситуация: {}", errorMsg, thrown);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
-        }
-        val msg = "Дерево каталогов успешно сохранено в файл: " + outputFile.getAbsolutePath();
-        log.info("Штатная ситуация: {}", msg);
-        return new OperationResult(OperationResult.Status.OK, msg);
-    }
-
-    /**
-     * Рекурсивный вспомогательный метод для генерации текстового представления дерева файлов.
-     *
-     * @param dir    текущая директория
-     * @param prefix текущий отступ для ветвления
-     * @param ps     поток вывода (в файл или консоль)
-     */
-    private void drawFileTreeRecursive(
-        @NonNull final File dir,
-        @NonNull final String prefix,
-        @NonNull final PrintStream ps
-    ) {
-
-        if (!dir.isDirectory() || Files.isSymbolicLink(dir.toPath())) {
-            return;
-        }
-        val listFiles = dir.listFiles();
-        if (listFiles == null || listFiles.length == 0) {
-            return;
-        }
-        val sortedFiles = Arrays.stream(listFiles)
-            .sorted(comparing(File::getName))
-            .toList();
-        for (int index = 0; index < sortedFiles.size() - 1; index++) {
-            val currentFile = sortedFiles.get(index);
-            ps.println(prefix + "├── " + currentFile.getName());
-            if (currentFile.isDirectory() && !Files.isSymbolicLink(currentFile.toPath())) {
-                drawFileTreeRecursive(currentFile, prefix + "│   ", ps);
-            }
-        }
-        val lastFile = sortedFiles.getLast();
-        ps.println(prefix + "└── " + lastFile.getName());
-        if (lastFile.isDirectory() && !Files.isSymbolicLink(lastFile.toPath())) {
-            drawFileTreeRecursive(lastFile, prefix + "    ", ps);
         }
     }
 
@@ -462,22 +334,6 @@ public class WorkingDirectory {
         }
     }
 
-    private boolean matchesSearch(
-        @NonNull final Path candidatePath,
-        @NonNull final String filename,
-        final boolean onlyDirectories
-    ) {
-
-        val name = candidatePath.getFileName().toString().toLowerCase();
-        val search = filename.toLowerCase();
-        if (onlyDirectories) {
-            return name.contains(search);
-        }
-        return search.startsWith(".")
-            ? name.endsWith(search)
-            : name.contains(search);
-    }
-
     /**
      * Удаляет файл или подкаталог в рабочем каталоге.
      * При необходимости поддерживает рекурсивное удаление содержимого подкаталогов.
@@ -514,6 +370,150 @@ public class WorkingDirectory {
             log.error("Внештатная ситуация: {}", errorMsg, thrown);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
+    }
+
+    /**
+     * Рекурсивный вспомогательный метод для обхода и вывода содержимого каталога.
+     *
+     * @param dir             текущий файл или директория
+     * @param prefix          текстовый префикс для визуального оформления дерева
+     * @param directoriesOnly флаг вывода только директорий
+     * @param firstLevelOnly  флаг ограничения глубины первым уровнем
+     * @throws IOException если путь не существует или не удалось прочитать каталог
+     */
+    private void printRecursive(
+        @NonNull final File dir,
+        @NonNull final String prefix,
+        final boolean directoriesOnly,
+        final boolean firstLevelOnly
+    ) throws IOException {
+
+        if (!dir.exists()) {
+            throw new IOException("Путь не существует: " + dir.getAbsolutePath());
+        }
+        if (!(directoriesOnly && dir.isFile())) {
+            System.out.println(prefix + dir.getName());
+        }
+        if (!dir.isDirectory()) {
+            return;
+        }
+        ofNullable(dir.listFiles())
+            .map(Arrays::stream)
+            .orElseThrow(() -> new IOException("Не удалось прочитать содержимое каталога: " + dir.getAbsolutePath()))
+            .sorted(comparing(File::getName))
+            .toList()
+            .forEach(currentFile -> printEntry(currentFile, prefix, directoriesOnly, firstLevelOnly));
+    }
+
+    private void printEntry(
+        @NonNull final File currentFile,
+        @NonNull final String prefix,
+        final boolean directoriesOnly,
+        final boolean firstLevelOnly
+    ) {
+
+        if (firstLevelOnly) {
+            if (!directoriesOnly || currentFile.isDirectory()) {
+                System.out.println(prefix + "│  " + currentFile.getName());
+            }
+            return;
+        }
+        if (Files.isSymbolicLink(currentFile.toPath())) {
+            if (!directoriesOnly || currentFile.isDirectory()) {
+                System.out.println(prefix + "│  " + currentFile.getName() + " [symlink]");
+            }
+            return;
+        }
+        try {
+            printRecursive(currentFile, prefix + "│  ", directoriesOnly, false);
+        } catch (IOException thrown) {
+            log.error("Ошибка при обходе вложенного каталога: {}", currentFile.getAbsolutePath(), thrown);
+        }
+    }
+
+    private OperationResult writeTreeToFile(@NonNull final File dir, @NonNull final String path) {
+        log.debug("Сохранение дерева каталогов {} в файл по пути {}", dir.getAbsolutePath(), path);
+        val outputFile = new File(path, "directory_structure.txt");
+        val parentDir = outputFile.getParentFile();
+        if (parentDir != null && !parentDir.exists() && !parentDir.mkdirs()) {
+            val errorMsg = "Не удалось создать каталоги для файла вывода: " + parentDir.getAbsolutePath();
+            log.error("Внештатная ситуация: {}", errorMsg);
+            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+        }
+        try (val fileOut = new PrintStream(
+            new FileOutputStream(outputFile),
+            true,
+            StandardCharsets.UTF_8)
+        ) {
+
+            fileOut.println(dir.getName());
+            drawFileTreeRecursive(dir, "", fileOut);
+            if (fileOut.checkError()) {
+                val errorMsg = "Ошибка записи при сохранении дерева в файл: " + outputFile.getAbsolutePath();
+                log.error("Внештатная ситуация: {}", errorMsg);
+                return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            }
+        } catch (IOException thrown) {
+            val errorMsg = "Не удалось записать дерево в файл: " + thrown.getMessage();
+            log.error("Внештатная ситуация: {}", errorMsg, thrown);
+            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+        }
+        val msg = "Дерево каталогов успешно сохранено в файл: " + outputFile.getAbsolutePath();
+        log.info("Штатная ситуация: {}", msg);
+        return new OperationResult(OperationResult.Status.OK, msg);
+    }
+
+    /**
+     * Рекурсивный вспомогательный метод для генерации текстового представления дерева файлов.
+     *
+     * @param dir    текущая директория
+     * @param prefix текущий отступ для ветвления
+     * @param ps     поток вывода (в файл или консоль)
+     */
+    private void drawFileTreeRecursive(
+        @NonNull final File dir,
+        @NonNull final String prefix,
+        @NonNull final PrintStream ps
+    ) {
+
+        if (!dir.isDirectory() || Files.isSymbolicLink(dir.toPath())) {
+            return;
+        }
+        val listFiles = dir.listFiles();
+        if (listFiles == null || listFiles.length == 0) {
+            return;
+        }
+        val sortedFiles = Arrays.stream(listFiles)
+            .sorted(comparing(File::getName))
+            .toList();
+        for (int index = 0; index < sortedFiles.size() - 1; index++) {
+            val currentFile = sortedFiles.get(index);
+            ps.println(prefix + "├── " + currentFile.getName());
+            if (currentFile.isDirectory() && !Files.isSymbolicLink(currentFile.toPath())) {
+                drawFileTreeRecursive(currentFile, prefix + "│   ", ps);
+            }
+        }
+        val lastFile = sortedFiles.getLast();
+        ps.println(prefix + "└── " + lastFile.getName());
+        if (lastFile.isDirectory() && !Files.isSymbolicLink(lastFile.toPath())) {
+            drawFileTreeRecursive(lastFile, prefix + "    ", ps);
+        }
+    }
+
+    private boolean matchesSearch(
+        @NonNull final Path candidatePath,
+        @NonNull final String filename,
+        final boolean onlyDirectories
+    ) {
+
+        val name = candidatePath.getFileName().toString().toLowerCase();
+        val search = filename.toLowerCase();
+        if (onlyDirectories) {
+            return name.contains(search);
+        }
+        return search.startsWith(".")
+            ? name.endsWith(search)
+            : name.contains(search);
     }
 
     /**
