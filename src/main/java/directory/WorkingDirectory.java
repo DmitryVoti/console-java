@@ -8,7 +8,6 @@ import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang3.StringUtils;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -22,6 +21,7 @@ import java.util.Arrays;
 
 import static java.util.Comparator.comparing;
 import static java.util.Optional.ofNullable;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 /**
@@ -318,7 +318,7 @@ public class WorkingDirectory {
      * @return объект {@link OperationResult} со статусом выполнения
      */
     public OperationResult isItChildDirectory(final String targetName) {
-        if (StringUtils.isBlank(targetName)) {
+        if (isBlank(targetName)) {
             val errorMsg = "Имя искомой директории не может быть пустым";
             log.warn("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
@@ -357,7 +357,7 @@ public class WorkingDirectory {
             log.error("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
-        if (StringUtils.isBlank(name)) {
+        if (isBlank(name)) {
             val errorMsg = "Имя подкаталога не может быть пустым";
             log.error("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
@@ -390,7 +390,7 @@ public class WorkingDirectory {
      * @return объект {@link OperationResult} со статусом выполнения
      */
     public OperationResult createNewDirectory(final String name) {
-        if (StringUtils.isBlank(name)) {
+        if (isBlank(name)) {
             val errorMsg = "Имя подкаталога не может быть пустым";
             log.warn("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
@@ -426,7 +426,7 @@ public class WorkingDirectory {
      * @return объект {@link OperationResult} со статусом выполнения
      */
     public OperationResult findFile(final String filename, final boolean onlyDirectories) {
-        if (StringUtils.isBlank(filename)) {
+        if (isBlank(filename)) {
             val errorMsg = "Имя искомого файла или каталога не может быть пустым";
             log.warn("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
@@ -472,7 +472,7 @@ public class WorkingDirectory {
      * @return объект {@link OperationResult} со статусом выполнения
      */
     public OperationResult truncate(final String filename, final boolean includeSubdirectories) {
-        if (StringUtils.isBlank(filename)) {
+        if (isBlank(filename)) {
             val errorMsg = "Имя файла или каталога для удаления не может быть пустым";
             log.warn("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
