@@ -104,18 +104,14 @@ public class ConsoleApplication {
     }
 
     private static void handleCdCommand(final WorkingDirectory workingDirectory, final String[] words) {
-        if (words.length < 2) {
-            System.out.println("Недостаточно аргументов");
-            log.warn("Внештатная ситуация: команда 'cd' вызвана без аргументов");
+        if (hasInsufficientArgs("cd", words, 2)) {
             return;
         }
         handleStatus(workingDirectory.toSubdirectory(words[words.length - 1]));
     }
 
     private static void handleIsChildCommand(final WorkingDirectory workingDirectory, final String[] words) {
-        if (words.length < 2) {
-            System.out.println("Недостаточно аргументов");
-            log.warn("Внештатная ситуация: команда 'istChildSbd' вызвана без аргументов");
+        if (hasInsufficientArgs("istChildSbd", words, 2)) {
             return;
         }
         handleStatus(workingDirectory.isItChildDirectory(words[words.length - 1]));
@@ -127,47 +123,51 @@ public class ConsoleApplication {
     }
 
     private static void handleTreeCommand(final WorkingDirectory workingDirectory, final String[] words) {
-        val targetPath = extractTargetPath(words);
-        handleStatus(workingDirectory.drawFileTree(targetPath));
+        handleStatus(workingDirectory.drawFileTree(extractTargetPath(words)));
     }
 
     private static void handleMkdirCommand(final WorkingDirectory workingDirectory, final String[] words) {
-        if (words.length < 2) {
-            System.out.println("Недостаточно аргументов");
-            log.warn("Внештатная ситуация: команда 'mkdir' вызвана без аргументов");
+        if (hasInsufficientArgs("mkdir", words, 2)) {
             return;
         }
         handleStatus(workingDirectory.createNewDirectory(words[words.length - 1]));
     }
 
     private static void handleFindCommand(final WorkingDirectory workingDirectory, final String[] words) {
-        if (words.length < 2) {
-            System.out.println("Недостаточно аргументов");
-            log.warn("Внештатная ситуация: команда 'find' вызвана без аргументов");
+        if (hasInsufficientArgs("find", words, 2)) {
             return;
         }
         val onlyDirectories = Arrays.asList(words).contains("-d");
-        if (onlyDirectories && words.length < 3) {
-            System.out.println("Недостаточно аргументов");
-            log.warn("Внештатная ситуация: команда 'find' вызвана без аргументов");
+        if (onlyDirectories && hasInsufficientArgs("find", words, 3)) {
             return;
         }
         handleStatus(workingDirectory.findFile(words[words.length - 1], onlyDirectories));
     }
 
     private static void handleTruncateCommand(final WorkingDirectory workingDirectory, final String[] words) {
-        if (words.length < 2) {
-            System.out.println("Недостаточно аргументов");
-            log.warn("Внештатная ситуация: команда 'truncate' вызвана без аргументов");
+        if (hasInsufficientArgs("truncate", words, 2)) {
             return;
         }
         val recursive = Arrays.asList(words).contains("-d");
-        if (recursive && words.length < 3) {
-            System.out.println("Недостаточно аргументов");
-            log.warn("Внештатная ситуация: команда 'truncate' вызвана без аргументов");
+        if (recursive && hasInsufficientArgs("truncate", words, 3)) {
             return;
         }
         handleStatus(workingDirectory.truncate(words[words.length - 1], recursive));
+    }
+
+    private static boolean hasInsufficientArgs(
+        final String commandName,
+        final String[] words,
+        final int minLength) {
+
+        if (words.length < minLength) {
+            System.out.println("Недостаточно аргументов");
+            if (StringUtils.isNotBlank(commandName)) {
+                log.warn("Внештатная ситуация: команда '{}' вызвана без аргументов", commandName);
+            }
+            return true;
+        }
+        return false;
     }
 
     @Nullable
