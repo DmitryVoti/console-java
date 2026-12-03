@@ -7,6 +7,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.File;
@@ -97,7 +98,7 @@ public class WorkingDirectory {
     public OperationResult print(final boolean directoriesOnly, final boolean firstLevelOnly) {
         try {
             val dir = new File(directoryName);
-            if (!dir.exists() || !dir.isDirectory()) {
+            if (!FileUtils.isDirectory(dir)) {
                 val errorMsg = "Путь не существует или не является каталогом: " + directoryName;
                 log.error("Внештатная ситуация: {}", errorMsg);
                 return new OperationResult(OperationResult.Status.ERROR, errorMsg);
@@ -185,7 +186,7 @@ public class WorkingDirectory {
     public OperationResult drawFileTree(final String path) {
         try {
             val dir = new File(directoryName);
-            if (!dir.exists() || !dir.isDirectory()) {
+            if (!FileUtils.isDirectory(dir)) {
                 val errorMsg = "Невозможно отрисовать дерево, путь " + directoryName + " не существует или не является каталогом";
                 log.error("Внештатная ситуация: {}", errorMsg);
                 return new OperationResult(OperationResult.Status.ERROR, errorMsg);
@@ -349,7 +350,7 @@ public class WorkingDirectory {
      */
     public OperationResult toSubdirectory(final String name) {
         val dir = new File(directoryName);
-        if (!dir.exists() || !dir.isDirectory()) {
+        if (!FileUtils.isDirectory(dir)) {
             val errorMsg = "Родительский каталог не существует или не является каталогом: " + directoryName;
             log.error("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
