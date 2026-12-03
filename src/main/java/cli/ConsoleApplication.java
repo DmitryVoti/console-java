@@ -8,7 +8,8 @@ import java.util.Scanner;
 import jakarta.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
-import org.apache.commons.lang3.StringUtils;
+
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 @Slf4j
 public class ConsoleApplication {
@@ -50,7 +51,7 @@ public class ConsoleApplication {
                 }
 
                 val input = scan.nextLine().strip();
-                if (StringUtils.isBlank(input)) {
+                if (!isNotBlank(input)) {
                     continue;
                 }
 
@@ -158,11 +159,12 @@ public class ConsoleApplication {
     private static boolean hasInsufficientArgs(
         final String commandName,
         final String[] words,
-        final int minLength) {
+        final int minLength
+    ) {
 
         if (words.length < minLength) {
             System.out.println("Недостаточно аргументов");
-            if (StringUtils.isNotBlank(commandName)) {
+            if (isNotBlank(commandName)) {
                 log.warn("Внештатная ситуация: команда '{}' вызвана без аргументов", commandName);
             }
             return true;
