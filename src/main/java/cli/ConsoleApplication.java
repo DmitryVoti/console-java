@@ -5,20 +5,19 @@ import directory.WorkingDirectory;
 import java.io.File;
 import java.util.Arrays;
 import java.util.Scanner;
-import lombok.NonNull;
+import jakarta.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.apache.commons.lang3.StringUtils;
 
 @Slf4j
 public class ConsoleApplication {
-    @NonNull private static final String DEFAULT_DIRECTORY_NAME = "my_folder";
+    private static final String DEFAULT_DIRECTORY_NAME = "my_folder";
 
     public static void initiateStartDirectory() {
         val initialDir = new File(DEFAULT_DIRECTORY_NAME);
         if (!initialDir.exists()) {
-            val created = initialDir.mkdir();
-            if (created) {
+            if (initialDir.mkdir()) {
                 log.info("Создан стартовый каталог: {}", initialDir.getAbsolutePath());
             } else {
                 log.error("Не удалось создать стартовый каталог: {}", initialDir.getAbsolutePath());
@@ -124,9 +123,7 @@ public class ConsoleApplication {
 
     private static void handleDirCommand(final WorkingDirectory workingDirectory, final String[] words) {
         val args = Arrays.asList(words);
-        val onlyDirectoryFlag = args.contains("-d");
-        val onlyFirstLevelSearchFlag = !args.contains("-all");
-        handleStatus(workingDirectory.print(onlyDirectoryFlag, onlyFirstLevelSearchFlag));
+        handleStatus(workingDirectory.print(args.contains("-d"), !args.contains("-all")));
     }
 
     private static void handleTreeCommand(final WorkingDirectory workingDirectory, final String[] words) {
@@ -173,6 +170,7 @@ public class ConsoleApplication {
         handleStatus(workingDirectory.truncate(words[words.length - 1], recursive));
     }
 
+    @Nullable
     private static String extractTargetPath(final String[] words) {
         for (var index = 1; index < words.length; index++) {
             if ("-o".equals(words[index]) && index + 1 < words.length) {
