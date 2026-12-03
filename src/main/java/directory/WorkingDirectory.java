@@ -217,7 +217,8 @@ public class WorkingDirectory {
         try (val fileOut = new PrintStream(
             new FileOutputStream(outputFile),
             true,
-            StandardCharsets.UTF_8)) {
+            StandardCharsets.UTF_8)
+        ) {
 
             fileOut.println(dir.getName());
             drawFileTreeRecursive(dir, "", fileOut);
@@ -364,7 +365,7 @@ public class WorkingDirectory {
             return toParentDirectory();
         }
         val subFolder = new File(dir, name);
-        if (!subFolder.exists() || !subFolder.isDirectory()) {
+        if (!FileUtils.isDirectory(subFolder)) {
             val errorMsg = "Невозможно перейти в подкаталог, каталога не существует: '" + name + "'";
             log.warn("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
@@ -394,7 +395,7 @@ public class WorkingDirectory {
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
         }
         val dir = new File(directoryName);
-        if (!dir.exists() || !dir.isDirectory()) {
+        if (!FileUtils.isDirectory(dir)) {
             val errorMsg = "Невозможно создать подкаталог, родительский каталог не существует или не является каталогом: " + directoryName;
             log.error("Внештатная ситуация: {}", errorMsg);
             return new OperationResult(OperationResult.Status.ERROR, errorMsg);
