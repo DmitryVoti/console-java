@@ -19,9 +19,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
-import java.util.Comparator;
 
+import static java.util.Comparator.comparing;
 import static java.util.Optional.ofNullable;
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 /**
  * Класс, реализующий управление рабочим каталогом в соответствии с паттерном проектирования «Одиночка» (Singleton).
@@ -144,7 +145,7 @@ public class WorkingDirectory {
         ofNullable(dir.listFiles())
             .map(Arrays::stream)
             .orElseThrow(() -> new IOException("Не удалось прочитать содержимое каталога: " + dir.getAbsolutePath()))
-            .sorted(Comparator.comparing(File::getName))
+            .sorted(comparing(File::getName))
             .toList()
             .forEach(currentFile -> printEntry(currentFile, prefix, directoriesOnly, firstLevelOnly));
     }
@@ -191,7 +192,7 @@ public class WorkingDirectory {
                 log.error("Внештатная ситуация: {}", errorMsg);
                 return new OperationResult(OperationResult.Status.ERROR, errorMsg);
             }
-            if (StringUtils.isNotBlank(path)) {
+            if (isNotBlank(path)) {
                 return writeTreeToFile(dir, path);
             }
             System.out.println(dir.getName());
@@ -258,7 +259,7 @@ public class WorkingDirectory {
             return;
         }
         val sortedFiles = Arrays.stream(listFiles)
-            .sorted(Comparator.comparing(File::getName))
+            .sorted(comparing(File::getName))
             .toList();
         for (int index = 0; index < sortedFiles.size() - 1; index++) {
             val currentFile = sortedFiles.get(index);
