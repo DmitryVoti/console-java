@@ -21,6 +21,8 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Comparator;
 
+import static java.util.Optional.ofNullable;
+
 /**
  * Класс, реализующий управление рабочим каталогом в соответствии с паттерном проектирования «Одиночка» (Singleton).
  * Обеспечивает навигацию по файловой системе, просмотр содержимого, создание и удаление директорий,
@@ -139,11 +141,9 @@ public class WorkingDirectory {
         if (!dir.isDirectory()) {
             return;
         }
-        val filesInDir = dir.listFiles();
-        if (filesInDir == null) {
-            throw new IOException("Не удалось прочитать содержимое каталога: " + dir.getAbsolutePath());
-        }
-        Arrays.stream(filesInDir)
+        ofNullable(dir.listFiles())
+            .map(Arrays::stream)
+            .orElseThrow(() -> new IOException("Не удалось прочитать содержимое каталога: " + dir.getAbsolutePath()))
             .sorted(Comparator.comparing(File::getName))
             .toList()
             .forEach(currentFile -> printEntry(currentFile, prefix, directoriesOnly, firstLevelOnly));
@@ -506,13 +506,11 @@ public class WorkingDirectory {
      * @return true, если удаление прошло успешно
      */
     private boolean deleteSubtree(final File dir) {
-        val files = dir.listFiles();
-        if (files == null) {
-            return false;
-        }
-        return Arrays.stream(files)
-            .map(this::deleteEntry)
-            .reduce(true, (acc, item) -> acc && item);
+        return ofNullable(dir.listFiles())
+            .map(files -> Arrays.stream(files)
+                .map(this::deleteEntry)
+                .reduce(true, (acc, item) -> acc && item))
+            .orElse(false);
     }
 
     private boolean deleteEntry(final File file) {
