@@ -59,11 +59,6 @@ public class WorkingDirectory {
     public static WorkingDirectory getInstance(@NonNull final String directoryName) throws IOException {
         log.debug("Запрос экземпляра Singleton для каталога: {}", directoryName);
         val dir = new File(directoryName);
-        if (!dir.exists()) {
-            val errorMsg = "Каталога не существует: " + directoryName;
-            log.error("Внештатная ситуация при getInstance: {}", errorMsg);
-            throw new IOException(errorMsg);
-        }
         if (!dir.isDirectory()) {
             val errorMsg = "Путь не является каталогом: " + directoryName;
             log.error("Внештатная ситуация при getInstance: {}", errorMsg);
