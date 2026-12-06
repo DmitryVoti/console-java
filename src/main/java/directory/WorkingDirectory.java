@@ -106,16 +106,25 @@ public class WorkingDirectory {
             if (!FileUtils.isDirectory(dir)) {
                 val errorMsg = "Путь не существует или не является каталогом: " + directoryName;
                 log.error("Внештатная ситуация: {}", errorMsg);
-                return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+                return OperationResult.builder()
+                    .status(OperationResult.Status.ERROR)
+                    .message(errorMsg)
+                    .build();
             }
             printRecursive(dir, "", directoriesOnly, firstLevelOnly);
             val msg = "Выведено содержимое каталога: " + directoryName;
             log.info("Штатная ситуация: {}", msg);
-            return new OperationResult(OperationResult.Status.OK, msg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.OK)
+                .message(msg)
+                .build();
         } catch (Exception thrown) {
             val errorMsg = "Ошибка при выводе содержимого: " + thrown.getMessage();
             log.error("Внештатная ситуация: {}", errorMsg, thrown);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
     }
 
@@ -134,7 +143,10 @@ public class WorkingDirectory {
             if (!FileUtils.isDirectory(dir)) {
                 val errorMsg = "Невозможно отрисовать дерево, путь " + directoryName + " не существует или не является каталогом";
                 log.error("Внештатная ситуация: {}", errorMsg);
-                return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+                return OperationResult.builder()
+                    .status(OperationResult.Status.ERROR)
+                    .message(errorMsg)
+                    .build();
             }
             if (isNotBlank(path)) {
                 return writeTreeToFile(dir, path);
@@ -143,11 +155,17 @@ public class WorkingDirectory {
             drawFileTreeRecursive(dir, "", System.out);
             val msg = "Дерево каталогов успешно отрисовано для: " + directoryName;
             log.info("Штатная ситуация: {}", msg);
-            return new OperationResult(OperationResult.Status.OK, msg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.OK)
+                .message(msg)
+                .build();
         } catch (Exception thrown) {
             val errorMsg = "Не удалось отрисовать дерево: " + thrown.getMessage();
             log.error("Внештатная ситуация: {}", errorMsg, thrown);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
     }
 
@@ -162,12 +180,18 @@ public class WorkingDirectory {
         if (parent == null) {
             val errorMsg = "Родительский каталог отсутствует (текущий каталог — корень)";
             log.warn("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         System.out.println(parent.getAbsolutePath());
         val msg = "Родительский каталог: " + parent.getAbsolutePath();
         log.info("Штатная ситуация: {}", msg);
-        return new OperationResult(OperationResult.Status.OK, msg);
+        return OperationResult.builder()
+            .status(OperationResult.Status.OK)
+            .message(msg)
+            .build();
     }
 
     /**
@@ -181,12 +205,18 @@ public class WorkingDirectory {
         if (parent == null) {
             val errorMsg = "Невозможно перейти к родителю — родительский каталог отсутствует";
             log.warn("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         this.directoryName = parent.getAbsolutePath();
         val msg = "Выполнен переход в родительский каталог: " + directoryName;
         log.info("Штатная ситуация: {}", msg);
-        return new OperationResult(OperationResult.Status.OK, msg);
+        return OperationResult.builder()
+            .status(OperationResult.Status.OK)
+            .message(msg)
+            .build();
     }
 
     /**
@@ -200,14 +230,20 @@ public class WorkingDirectory {
         if (isBlank(targetName)) {
             val errorMsg = "Имя искомой директории не может быть пустым";
             log.warn("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         val dir = new File(directoryName);
         if (!dir.isDirectory()) {
             System.out.println("false");
             val errorMsg = "Текущий путь не является каталогом: " + directoryName;
             log.error("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         val files = dir.listFiles();
         if (files != null && Arrays.stream(files)
@@ -215,12 +251,18 @@ public class WorkingDirectory {
             System.out.println("true");
             val msg = "Подкаталог '" + targetName + "' существует в текущем каталоге";
             log.info("Штатная ситуация: {}", msg);
-            return new OperationResult(OperationResult.Status.OK, msg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.OK)
+                .message(msg)
+                .build();
         }
         System.out.println("false");
         val errorMsg = "Дочерняя папка '" + targetName + "' не найдена";
         log.warn("Внештатная ситуация: {}", errorMsg);
-        return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+        return OperationResult.builder()
+            .status(OperationResult.Status.ERROR)
+            .message(errorMsg)
+            .build();
     }
 
     /**
@@ -235,12 +277,18 @@ public class WorkingDirectory {
         if (!FileUtils.isDirectory(dir)) {
             val errorMsg = "Родительский каталог не существует или не является каталогом: " + directoryName;
             log.error("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         if (isBlank(name)) {
             val errorMsg = "Имя подкаталога не может быть пустым";
             log.error("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         if ("..".equals(name)) {
             return toParentDirectory();
@@ -249,17 +297,26 @@ public class WorkingDirectory {
         if (!FileUtils.isDirectory(subFolder)) {
             val errorMsg = "Невозможно перейти в подкаталог, каталога не существует: '" + name + "'";
             log.warn("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         try {
             this.directoryName = subFolder.getCanonicalPath();
             val msg = "Успешный переход в подкаталог: " + name;
             log.info("Штатная ситуация: {}", msg);
-            return new OperationResult(OperationResult.Status.OK, msg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.OK)
+                .message(msg)
+                .build();
         } catch (IOException thrown) {
             val errorMsg = "Ошибка при вычислении canonical path для " + name;
             log.error("Внештатная ситуация: {}", errorMsg, thrown);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
     }
 
@@ -274,29 +331,44 @@ public class WorkingDirectory {
         if (isBlank(name)) {
             val errorMsg = "Имя подкаталога не может быть пустым";
             log.warn("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         val dir = new File(directoryName);
         if (!FileUtils.isDirectory(dir)) {
             val errorMsg = "Невозможно создать подкаталог, родительский каталог не существует или не является каталогом: " + directoryName;
             log.error("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         val subFolder = new File(dir, name);
         if (subFolder.exists()) {
             val errorMsg = "Подкаталог '" + name + "' уже существует";
             log.warn("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         if (!subFolder.mkdir()) {
             val errorMsg = "Не удалось создать подкаталог: " + name;
             log.error("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         val successMsg = "Подкаталог успешно создан: " + subFolder.getAbsolutePath();
         System.out.println("Подкаталог успешно создан: " + subFolder.getName());
         log.info("Штатная ситуация: {}", successMsg);
-        return new OperationResult(OperationResult.Status.OK, successMsg);
+        return OperationResult.builder()
+            .status(OperationResult.Status.OK)
+            .message(successMsg)
+            .build();
     }
 
     /**
@@ -311,7 +383,10 @@ public class WorkingDirectory {
         if (isBlank(filename)) {
             val errorMsg = "Имя искомого файла или каталога не может быть пустым";
             log.warn("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         try (val stream = Files.walk(Paths.get(directoryName))) {
             stream.filter(onlyDirectories ? Files::isDirectory : Files::isRegularFile)
@@ -321,11 +396,17 @@ public class WorkingDirectory {
                 .forEach(System.out::println);
             val msg = "Поиск '" + filename + "' успешно выполнен";
             log.info("Штатная ситуация: {}", msg);
-            return new OperationResult(OperationResult.Status.OK, msg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.OK)
+                .message(msg)
+                .build();
         } catch (IOException thrown) {
             val errorMsg = "Ошибка при поиске файла '" + filename + "': " + thrown.getMessage();
             log.error("Внештатная ситуация: {}", errorMsg, thrown);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
     }
 
@@ -342,28 +423,43 @@ public class WorkingDirectory {
         if (isBlank(filename)) {
             val errorMsg = "Имя файла или каталога для удаления не может быть пустым";
             log.warn("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         try {
             val file = new File(directoryName, filename);
             if (!file.exists()) {
                 val errorMsg = "Не удалось удалить, " + filename + " не существует.";
                 log.warn("Внештатная ситуация: {}", errorMsg);
-                return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+                return OperationResult.builder()
+                    .status(OperationResult.Status.ERROR)
+                    .message(errorMsg)
+                    .build();
             }
             val deletedContents = !includeSubdirectories || deleteSubtree(file);
             if (!(deletedContents && file.delete())) {
                 val errorMsg = "Не удалось полностью удалить: " + filename;
                 log.warn("Внештатная ситуация: {}", errorMsg);
-                return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+                return OperationResult.builder()
+                    .status(OperationResult.Status.ERROR)
+                    .message(errorMsg)
+                    .build();
             }
             val msg = "Успешно удалено: " + filename;
             log.info("Штатная ситуация: {}", msg);
-            return new OperationResult(OperationResult.Status.OK, msg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.OK)
+                .message(msg)
+                .build();
         } catch (Exception thrown) {
             val errorMsg = "Ошибка при выполнении операции truncate: " + thrown.getMessage();
             log.error("Внештатная ситуация: {}", errorMsg, thrown);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
     }
 
@@ -433,7 +529,10 @@ public class WorkingDirectory {
         if (parentDir != null && !parentDir.exists() && !parentDir.mkdirs()) {
             val errorMsg = "Не удалось создать каталоги для файла вывода: " + parentDir.getAbsolutePath();
             log.error("Внештатная ситуация: {}", errorMsg);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         try (val fileOut = new PrintStream(
             new FileOutputStream(outputFile),
@@ -446,16 +545,25 @@ public class WorkingDirectory {
             if (fileOut.checkError()) {
                 val errorMsg = "Ошибка записи при сохранении дерева в файл: " + outputFile.getAbsolutePath();
                 log.error("Внештатная ситуация: {}", errorMsg);
-                return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+                return OperationResult.builder()
+                    .status(OperationResult.Status.ERROR)
+                    .message(errorMsg)
+                    .build();
             }
         } catch (IOException thrown) {
             val errorMsg = "Не удалось записать дерево в файл: " + thrown.getMessage();
             log.error("Внештатная ситуация: {}", errorMsg, thrown);
-            return new OperationResult(OperationResult.Status.ERROR, errorMsg);
+            return OperationResult.builder()
+                .status(OperationResult.Status.ERROR)
+                .message(errorMsg)
+                .build();
         }
         val msg = "Дерево каталогов успешно сохранено в файл: " + outputFile.getAbsolutePath();
         log.info("Штатная ситуация: {}", msg);
-        return new OperationResult(OperationResult.Status.OK, msg);
+        return OperationResult.builder()
+            .status(OperationResult.Status.OK)
+            .message(msg)
+            .build();
     }
 
     /**
