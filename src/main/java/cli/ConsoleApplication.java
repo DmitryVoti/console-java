@@ -197,15 +197,16 @@ public class ConsoleApplication {
         @NonNull final String[] words,
         final int minLength
     ) {
-
-        if (words.length < minLength) {
-            System.out.println("Недостаточно аргументов");
-            if (isNotBlank(commandName)) {
-                log.warn("Внештатная ситуация: команда '{}' вызвана без аргументов", commandName);
-            }
-            return true;
+        if (words.length >= minLength) {
+            return false;
         }
-        return false;
+
+        System.out.println("Недостаточно аргументов");
+
+        if (isNotBlank(commandName)) {
+            log.warn("Внештатная ситуация: команда '{}' вызвана с недостаточным количеством аргументов", commandName);
+        }
+        return true;
     }
 
     @Nullable
