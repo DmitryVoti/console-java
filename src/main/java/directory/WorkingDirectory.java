@@ -30,15 +30,12 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
  * а также поиск файлов и построение дерева каталогов.
  */
 @Getter
-@FieldDefaults(makeFinal = true)
 @Slf4j
 public class WorkingDirectory {
     @Nullable
-    @NonFinal
     private static WorkingDirectory instance;
 
     @NonNull
-    @NonFinal
     private String directoryName;
 
     /**
