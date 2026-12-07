@@ -64,6 +64,7 @@ public class WorkingDirectory {
             log.error("Внештатная ситуация при getInstance: {}", errorMsg);
             throw new IOException(errorMsg);
         }
+
         if (instance == null) {
             instance = new WorkingDirectory(directoryName);
             return instance;
@@ -143,6 +144,7 @@ public class WorkingDirectory {
                     .message(errorMsg)
                     .build();
             }
+
             if (isNotBlank(path)) {
                 return writeTreeToFile(dir, path);
             }
@@ -230,6 +232,7 @@ public class WorkingDirectory {
                 .message(errorMsg)
                 .build();
         }
+
         val dir = new File(directoryName);
         if (!dir.isDirectory()) {
             System.out.println("false");
@@ -240,9 +243,12 @@ public class WorkingDirectory {
                 .message(errorMsg)
                 .build();
         }
+
         val files = dir.listFiles();
-        if (files != null && Arrays.stream(files)
-            .anyMatch(file -> file.getName().equals(targetName) && file.isDirectory())) {
+        if (files != null
+            && Arrays.stream(files)
+            .anyMatch(file -> file.getName().equals(targetName) && file.isDirectory())
+        ) {
             System.out.println("true");
             val msg = "Подкаталог '" + targetName + "' существует в текущем каталоге";
             log.info("Штатная ситуация: {}", msg);
@@ -277,6 +283,7 @@ public class WorkingDirectory {
                 .message(errorMsg)
                 .build();
         }
+
         if (isBlank(name)) {
             val errorMsg = "Имя подкаталога не может быть пустым";
             log.error("Внештатная ситуация: {}", errorMsg);
@@ -285,9 +292,11 @@ public class WorkingDirectory {
                 .message(errorMsg)
                 .build();
         }
+
         if ("..".equals(name)) {
             return toParentDirectory();
         }
+
         val subFolder = new File(dir, name);
         if (!FileUtils.isDirectory(subFolder)) {
             val errorMsg = "Невозможно перейти в подкаталог, каталога не существует: '" + name + "'";
@@ -331,6 +340,7 @@ public class WorkingDirectory {
                 .message(errorMsg)
                 .build();
         }
+
         val dir = new File(directoryName);
         if (!FileUtils.isDirectory(dir)) {
             val errorMsg = "Невозможно создать подкаталог, родительский каталог не существует или не является каталогом: " + directoryName;
@@ -340,6 +350,7 @@ public class WorkingDirectory {
                 .message(errorMsg)
                 .build();
         }
+
         val subFolder = new File(dir, name);
         if (subFolder.exists()) {
             val errorMsg = "Подкаталог '" + name + "' уже существует";
@@ -349,6 +360,7 @@ public class WorkingDirectory {
                 .message(errorMsg)
                 .build();
         }
+
         if (!subFolder.mkdir()) {
             val errorMsg = "Не удалось создать подкаталог: " + name;
             log.error("Внештатная ситуация: {}", errorMsg);
@@ -433,6 +445,7 @@ public class WorkingDirectory {
                     .message(errorMsg)
                     .build();
             }
+
             val deletedContents = !includeSubdirectories || deleteSubtree(file);
             if (!(deletedContents && file.delete())) {
                 val errorMsg = "Не удалось полностью удалить: " + filename;
@@ -473,13 +486,14 @@ public class WorkingDirectory {
         final boolean directoriesOnly,
         final boolean firstLevelOnly
     ) throws IOException {
-
         if (!dir.exists()) {
             throw new IOException("Путь не существует: " + dir.getAbsolutePath());
         }
+
         if (!(directoriesOnly && dir.isFile())) {
             System.out.println(prefix + dir.getName());
         }
+
         if (!dir.isDirectory()) {
             return;
         }
@@ -497,13 +511,13 @@ public class WorkingDirectory {
         final boolean directoriesOnly,
         final boolean firstLevelOnly
     ) {
-
         if (firstLevelOnly) {
             if (!directoriesOnly || currentFile.isDirectory()) {
                 System.out.println(prefix + "│  " + currentFile.getName());
             }
             return;
         }
+
         if (Files.isSymbolicLink(currentFile.toPath())) {
             if (!directoriesOnly || currentFile.isDirectory()) {
                 System.out.println(prefix + "│  " + currentFile.getName() + " [symlink]");
@@ -521,7 +535,10 @@ public class WorkingDirectory {
         log.debug("Сохранение дерева каталогов {} в файл по пути {}", dir.getAbsolutePath(), path);
         val outputFile = new File(path, "directory_structure.txt");
         val parentDir = outputFile.getParentFile();
-        if (parentDir != null && !parentDir.exists() && !parentDir.mkdirs()) {
+        if (parentDir != null
+            && !parentDir.exists()
+            && !parentDir.mkdirs()
+        ) {
             val errorMsg = "Не удалось создать каталоги для файла вывода: " + parentDir.getAbsolutePath();
             log.error("Внештатная ситуация: {}", errorMsg);
             return OperationResult.builder()
@@ -534,7 +551,6 @@ public class WorkingDirectory {
             true,
             StandardCharsets.UTF_8)
         ) {
-
             fileOut.println(dir.getName());
             drawFileTreeRecursive(dir, "", fileOut);
             if (fileOut.checkError()) {
@@ -573,10 +589,10 @@ public class WorkingDirectory {
         @NonNull final String prefix,
         @NonNull final PrintStream ps
     ) {
-
         if (!dir.isDirectory() || Files.isSymbolicLink(dir.toPath())) {
             return;
         }
+
         val listFiles = dir.listFiles();
         if (listFiles == null || listFiles.length == 0) {
             return;
@@ -603,7 +619,6 @@ public class WorkingDirectory {
         @NonNull final String filename,
         final boolean onlyDirectories
     ) {
-
         val name = candidatePath.getFileName().toString().toLowerCase();
         val search = filename.toLowerCase();
         if (onlyDirectories) {

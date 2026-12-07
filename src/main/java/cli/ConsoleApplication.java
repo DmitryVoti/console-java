@@ -70,7 +70,6 @@ public class ConsoleApplication {
         @NonNull final WorkingDirectory workingDirectory,
         @NonNull final String[] words
     ) {
-
         if (words.length == 0) {
             return true;
         }
@@ -91,7 +90,6 @@ public class ConsoleApplication {
         @NonNull final String command,
         @NonNull final String[] words
     ) {
-
         switch (command) {
             case "cd" -> handleCdCommand(workingDirectory, words);
             case "istChildSbd" -> handleIsChildCommand(workingDirectory, words);
@@ -116,7 +114,6 @@ public class ConsoleApplication {
         @NonNull final WorkingDirectory workingDirectory,
         @NonNull final String[] words
     ) {
-
         if (hasInsufficientArgs("cd", words, 2)) {
             return;
         }
@@ -127,7 +124,6 @@ public class ConsoleApplication {
         @NonNull final WorkingDirectory workingDirectory,
         @NonNull final String[] words
     ) {
-
         if (hasInsufficientArgs("istChildSbd", words, 2)) {
             return;
         }
@@ -138,7 +134,6 @@ public class ConsoleApplication {
         @NonNull final WorkingDirectory workingDirectory,
         @NonNull final String[] words
     ) {
-
         val args = Arrays.asList(words);
         handleStatus(workingDirectory.print(args.contains("-d"), !args.contains("-all")));
     }
@@ -147,7 +142,6 @@ public class ConsoleApplication {
         @NonNull final WorkingDirectory workingDirectory,
         @NonNull final String[] words
     ) {
-
         handleStatus(workingDirectory.drawFileTree(extractTargetPath(words)));
     }
 
@@ -155,7 +149,6 @@ public class ConsoleApplication {
         @NonNull final WorkingDirectory workingDirectory,
         @NonNull final String[] words
     ) {
-
         if (hasInsufficientArgs("mkdir", words, 2)) {
             return;
         }
@@ -166,10 +159,10 @@ public class ConsoleApplication {
         @NonNull final WorkingDirectory workingDirectory,
         @NonNull final String[] words
     ) {
-
         if (hasInsufficientArgs("find", words, 2)) {
             return;
         }
+
         val onlyDirectories = Arrays.asList(words).contains("-d");
         if (onlyDirectories && hasInsufficientArgs("find", words, 3)) {
             return;
@@ -181,10 +174,10 @@ public class ConsoleApplication {
         @NonNull final WorkingDirectory workingDirectory,
         @NonNull final String[] words
     ) {
-
         if (hasInsufficientArgs("truncate", words, 2)) {
             return;
         }
+
         val recursive = Arrays.asList(words).contains("-d");
         if (recursive && hasInsufficientArgs("truncate", words, 3)) {
             return;
