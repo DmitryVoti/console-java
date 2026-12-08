@@ -27,8 +27,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @FieldDefaults(makeFinal = true)
 @DisplayName("WorkingDirectory: расширенное тестирование (исключения, ветки, дефекты)")
 class WorkingDirectoryTest {
-    @NonNull PrintStream standardOut = System.out;
-    @NonNull ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
+    @NonNull
+    PrintStream standardOut = System.out;
+    @NonNull
+    ByteArrayOutputStream outputStreamCaptor = new ByteArrayOutputStream();
 
     @BeforeEach
     void setUp() throws IOException {
